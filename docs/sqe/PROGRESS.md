@@ -10,7 +10,8 @@
 | **P01** | Stage 5 Source Reconnaissance and Scope Freeze | 2026-11-26 04:25 (+05:00) | 2026-11-26 04:27 (+05:00) | **PASS** | `dba53db3fe` | **P02** |
 | **P02** | Test Management Foundation | 2026-11-26 04:27 (+05:00) | 2026-11-26 04:28 (+05:00) | **PASS** | `4f34d26c0a` | **P03** |
 | **P03** | Team Test Harness, Synthetic Data, Seed/Reset | 2026-11-26 04:28 (+05:00) | 2026-11-26 04:31 (+05:00) | **PASS** | `4123a5909d` | **P04** |
-| **P04** | Unit/White-Box, CFG, MCC and MC/DC | 2026-11-26 04:31 (+05:00) | 2026-11-26 04:36 (+05:00) | **PASS** | Pending commit | **P05** |
+| **P04** | Unit/White-Box, CFG, MCC and MC/DC | 2026-11-26 04:31 (+05:00) | 2026-11-26 04:36 (+05:00) | **PASS** | `6e617640f0` | **P05** |
+| **P05** | OpenAPI and Constraint-Driven Data Generator | 2026-11-26 04:36 (+05:00) | 2026-11-26 04:42 (+05:00) | **PASS** | Pending commit | **P06** |
 
 ---
 

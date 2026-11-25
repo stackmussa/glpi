@@ -1,0 +1,174 @@
+openapi: 3.0.3
+info:
+  title: GLPI 12.0.2 Assistance / Tickets — SQE Scoped API Spec
+  version: 1.0.0
+  description: >
+    Team-scoped OpenAPI 3.0.3 specification derived from GLPI 12.0.2
+    ITILController and /api.php/v2.1/doc.json for Workflow 1 (Ticket Creation)
+    and Workflow 2 (Ticket Assignment & Processing).
+servers:
+  - url: http://127.0.0.1:8080/api.php/v2.1
+    description: Local SQE Docker GLPI instance
+security:
+  - oauth2Password: []
+paths:
+  /token:
+    post:
+      summary: Obtain OAuth2 access token (Password Grant)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRequest'
+      responses:
+        '200':
+          description: Access token issued
+        '400':
+          description: Invalid grant or missing credentials
+        '401':
+          description: Invalid client or user credentials
+  /Assistance/Ticket:
+    post:
+      summary: Workflow 1 — Create a new Ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketCreate'
+      responses:
+        '201':
+          description: Ticket created
+        '400':
+          description: Invalid input payload
+        '401':
+          description: Unauthenticated
+        '403':
+          description: Forbidden
+  /Assistance/Ticket/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+    get:
+      summary: Read Ticket by ID (Shared Record Read-Back)
+      responses:
+        '200':
+          description: Ticket found
+        '401':
+          description: Unauthenticated
+        '403':
+          description: Forbidden
+        '404':
+          description: Ticket not found
+    patch:
+      summary: Workflow 2 — Update Ticket assignment / status / urgency
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketUpdate'
+      responses:
+        '200':
+          description: Ticket updated
+        '400':
+          description: Invalid input or disallowed transition
+        '401':
+          description: Unauthenticated
+        '403':
+          description: Forbidden (e.g., Self-Service role restriction)
+        '404':
+          description: Ticket not found
+components:
+  securitySchemes:
+    oauth2Password:
+      type: oauth2
+      flows:
+        password:
+          tokenUrl: http://127.0.0.1:8080/api.php/v2.1/token
+          scopes:
+            api: Access GLPI HL REST API
+            user: Read user info
+  schemas:
+    TokenRequest:
+      type: object
+      required:
+        - grant_type
+        - client_id
+        - client_secret
+        - username
+        - password
+      properties:
+        grant_type:
+          type: string
+          enum: [password]
+        client_id:
+          type: string
+          minLength: 1
+          maxLength: 255
+        client_secret:
+          type: string
+          minLength: 1
+          maxLength: 255
+        username:
+          type: string
+          minLength: 1
+          maxLength: 255
+        password:
+          type: string
+          minLength: 1
+          maxLength: 255
+    TicketCreate:
+      type: object
+      required:
+        - name
+        - content
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        content:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        urgency:
+          type: integer
+          minimum: 1
+          maximum: 5
+          enum: [1, 2, 3, 4, 5]
+        impact:
+          type: integer
+          minimum: 1
+          maximum: 5
+          enum: [1, 2, 3, 4, 5]
+    TicketUpdate:
+      type: object
+      properties:
+        status:
+          type: integer
+          minimum: 1
+          maximum: 6
+          enum: [1, 2, 3, 4, 5, 6]
+        urgency:
+          type: integer
+          minimum: 1
+          maximum: 5
+          enum: [1, 2, 3, 4, 5]
+        impact:
+          type: integer
+          minimum: 1
+          maximum: 5
+          enum: [1, 2, 3, 4, 5]
+        priority:
+          type: integer
+          minimum: 1
+          maximum: 5
+          enum: [1, 2, 3, 4, 5]
