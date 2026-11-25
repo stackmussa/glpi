@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Glpi\Kernel\Kernel;
+
 require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
-require_once dirname(__DIR__, 2) . '/inc/based_config.php';
-require_once dirname(__DIR__, 2) . '/inc/db.function.php';
+
+$kernel = new Kernel('production', false);
+$kernel->boot();
