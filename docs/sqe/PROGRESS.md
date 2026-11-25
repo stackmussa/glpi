@@ -1,0 +1,23 @@
+# SQE Execution Progress (`prompts.txt`)
+
+**Branch:** `sqe-work`  
+**Baseline:** `12.0.2` (`5b02409c08589067f90f6f1c82c274ab5077b173`)  
+**Repository:** `E:\S5\SQE\Project\glpi`
+
+| Prompt ID | Title | Start Time | End Time | Status | Commit Hash | Next Prompt |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **P00** | Stage 4 Handover and Baseline Verification | 2026-11-26 03:28 (+05:00) | 2026-11-26 04:26 (+05:00) | **PASS** | Pending commit | **P01** |
+
+---
+
+## P00 — Stage 4 Handover and Baseline Verification
+- **Status:** `PASS`
+- **Files Created / Modified:** `docker-compose.sqe.yml`, `.env.sqe.example`, `.gitignore`, `docs/sqe/BASELINE.md`, `docs/sqe/SETUP.md`, `docs/sqe/ENVIRONMENT.md`, `docs/sqe/AI_USE_LOG.md`, `docs/sqe/PROGRESS.md` (`.env.sqe` created locally, gitignored)
+- **Commands & Tool Versions Verified:**
+  - `git rev-parse 12.0.2^{commit}` → `5b02409c08589067f90f6f1c82c274ab5077b173`
+  - `git rev-parse sqe-baseline` & `sqe-baseline-2026-11-26^{commit}` → `5b02409c08589067f90f6f1c82c274ab5077b173`
+  - `docker compose --env-file .env.sqe -f docker-compose.sqe.yml ps` → `glpi-sqe-app` (`Up`, `127.0.0.1:8080->80/tcp`), `glpi-sqe-db` (`Up (healthy)`, `3306/tcp`)
+  - `Invoke-WebRequest http://127.0.0.1:8080` → `HTTP 200` (`Authentication - GLPI`) before & after `restart`
+  - `docker exec glpi-sqe-app php bin/console system:status` → `glpi: OK`, `db: OK`, `filesystem: OK`, `crontasks: OK` before & after `restart`
+- **Issues / Notes:** `bin/console` and `tools/build_fonts.sh` required CRLF→LF conversion inside the container due to `core.autocrlf=true`; no GLPI business logic modified.
+- **Next Prompt:** `P01`

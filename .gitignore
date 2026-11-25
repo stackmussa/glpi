@@ -58,3 +58,10 @@ phpstan.neon
 /tests/e2e/output-isolated/
 /tests/e2e/.env.local
 !/tests/e2e/.env
+
+# SQE local environment, data, and generated test artifacts
+.env.sqe
+/.sqe-data/
+/tests/team/results/
+/tests/team/reports/
+/tests/team/.auth/
