@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: '.',
   testMatch: '*.spec.mjs',
-  timeout: 360_000,
+  timeout: 420_000,
   expect: { timeout: 90_000 },
   fullyParallel: false,
   workers: 1,

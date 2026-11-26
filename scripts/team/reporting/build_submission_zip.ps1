@@ -20,7 +20,7 @@ Push-Location $GitStageRoot
 try {
     $prevEap = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
-    git fetch --quiet --depth=25 --no-tags "file:///$($RepoRoot -replace '\\','/')" `
+    git fetch --quiet --depth=28 --no-tags "file:///$($RepoRoot -replace '\\','/')" `
         "refs/heads/sqe-work:refs/heads/sqe-work" `
         "refs/heads/sqe-baseline:refs/heads/sqe-baseline" `
         "refs/tags/sqe-baseline-2026-11-26:refs/tags/sqe-baseline-2026-11-26" `
