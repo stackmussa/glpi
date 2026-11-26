@@ -1,5 +1,5 @@
 param(
-    [string]$Section = "SectionTBD"
+    [string]$Section = "A"
 )
 
 $ErrorActionPreference = "Stop"
@@ -8,26 +8,24 @@ $ParentDir = Split-Path $RepoRoot -Parent
 $ZipName = "Project_24I-3131_24I-3022_24I-3126_${Section}.zip"
 $ZipPath = Join-Path $ParentDir $ZipName
 $PdfPath = Join-Path $ParentDir "Project_24I-3131_24I-3022_24I-3126_${Section}.pdf"
-$BundlePath = Join-Path $ParentDir "_sqe_commits.bundle"
-$GitEvidencePath = Join-Path $ParentDir "_git_evidence.txt"
+$GitStageRoot = Join-Path $ParentDir "_sqe_git_stage"
 
 if (Test-Path $ZipPath) { Remove-Item -Force $ZipPath }
-if (Test-Path $BundlePath) { Remove-Item -Force $BundlePath }
-if (Test-Path $GitEvidencePath) { Remove-Item -Force $GitEvidencePath }
+if (Test-Path $GitStageRoot) { Remove-Item -Recurse -Force $GitStageRoot }
 
-Push-Location $RepoRoot
+# Build a functional shallow .git staging repo (preserves sqe-baseline, sqe-work, tags 12.0.2 & sqe-baseline-2026-11-26,
+# and all SQE commits without GLPI's 1.39 GB 20-year upstream history pack).
+git init -b init-tmp $GitStageRoot | Out-Null
+Push-Location $GitStageRoot
 try {
-    git bundle create $BundlePath "sqe-baseline~1..sqe-work" sqe-baseline-2026-11-26 | Out-Null
-    @(
-        "=== git remote -v ==="
-        (git remote -v)
-        ""
-        "=== git show-ref ==="
-        (git show-ref | Select-String -Pattern "sqe-|12\.0\.2|HEAD")
-        ""
-        "=== git log sqe-baseline~1..sqe-work --stat ==="
-        (git log "sqe-baseline~1..sqe-work" --stat)
-    ) | Set-Content -Path $GitEvidencePath -Encoding UTF8
+    git fetch --depth=25 --no-tags "file:///$($RepoRoot -replace '\\','/')" `
+        "refs/heads/sqe-work:refs/heads/sqe-work" `
+        "refs/heads/sqe-baseline:refs/heads/sqe-baseline" `
+        "refs/tags/sqe-baseline-2026-11-26:refs/tags/sqe-baseline-2026-11-26" `
+        "refs/tags/12.0.2:refs/tags/12.0.2" 2>&1 | Out-Null
+    git checkout -f sqe-work 2>&1 | Out-Null
+    git remote add origin "https://github.com/stackmussa/glpi"
+    git remote add upstream "https://github.com/glpi-project/glpi"
 } finally {
     Pop-Location
 }
@@ -35,7 +33,7 @@ try {
 $pyScript = @'
 import os, sys, zipfile
 
-repo_root, pdf_path, bundle_path, git_ev_path, zip_path = sys.argv[1:6]
+repo_root, staged_git_dir, pdf_path, zip_path = sys.argv[1:5]
 exclude_dirs = {
     ".git", "vendor", "node_modules", ".sqe-tools", ".sqe-data",
     "tests/team/.auth", "tests/team/results/coverage-xml",
@@ -51,10 +49,7 @@ exclude_files = {
 with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
     if os.path.isfile(pdf_path):
         zf.write(pdf_path, os.path.basename(pdf_path))
-    if os.path.isfile(bundle_path):
-        zf.write(bundle_path, "sqe-commits.bundle")
-    if os.path.isfile(git_ev_path):
-        zf.write(git_ev_path, "git-evidence.txt")
+    # Include working tree (excluding live 1.4GB .git, vendor, node_modules, secrets, planning prompts)
     for dirpath, dirnames, filenames in os.walk(repo_root):
         rel_dir = os.path.relpath(dirpath, repo_root).replace("\\", "/")
         if rel_dir == ".":
@@ -70,15 +65,23 @@ with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compressle
             if rel_file == ".env.sqe":
                 continue
             zf.write(os.path.join(dirpath, fname), f"glpi/{rel_file}")
+    # Include genuine functional shallow .git directory at glpi/.git/
+    for dirpath, _, filenames in os.walk(staged_git_dir):
+        rel_dir = os.path.relpath(dirpath, staged_git_dir).replace("\\", "/")
+        for fname in filenames:
+            rel_file = fname if rel_dir == "." else f"{rel_dir}/{fname}"
+            comp = zipfile.ZIP_STORED if fname.endswith((".pack", ".idx", ".rev")) else zipfile.ZIP_DEFLATED
+            zf.write(os.path.join(dirpath, fname), f"glpi/.git/{rel_file}", compress_type=comp)
 '@
 
 $tmpPy = Join-Path $ParentDir "_sqe_build_zip.py"
 $pyScript | Set-Content -Path $tmpPy -Encoding UTF8
 try {
-    python $tmpPy $RepoRoot $PdfPath $BundlePath $GitEvidencePath $ZipPath
+    python $tmpPy $RepoRoot (Join-Path $GitStageRoot ".git") $PdfPath $ZipPath
     if ($LASTEXITCODE -ne 0) { throw "Python zip builder failed" }
 } finally {
-    Remove-Item -Force $tmpPy, $BundlePath, $GitEvidencePath -ErrorAction SilentlyContinue
+    Remove-Item -Force $tmpPy -ErrorAction SilentlyContinue
+    Remove-Item -Recurse -Force $GitStageRoot -ErrorAction SilentlyContinue
 }
 
 $item = Get-Item $ZipPath

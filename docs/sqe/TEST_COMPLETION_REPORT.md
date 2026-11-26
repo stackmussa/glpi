@@ -1,7 +1,7 @@
 # Test Completion Report & Release Recommendation (P15)
 
 **System:** GLPI `12.0.2` (`5b02409c08589067f90f6f1c82c274ab5077b173`)  
-**Branch:** `sqe-work`  
+**Branch:** `sqe-work` | **Section:** `A`  
 **Team Members:** `1. Nisar Ahmad (24I-3131)`, `2. Mussa Raza (24I-3022)`, `3. Muhammad Zain (24I-3126)`  
 **Date:** `2026-11-26 (+05:00)`
 
@@ -11,7 +11,7 @@
 
 | Area | Status | Latest Verified Evidence |
 | :--- | :--- | :--- |
-| **Unit / White-Box (`P04`)** | **PASS** | `16/16` PHPUnit tests (`35` assertions), `BR-01`..`BR-04`, CFG (`M=5`), 16-row MCC & MC/DC pairs (`TicketBusinessRulesTest.php`) |
+| **Unit / White-Box (`P04`)** | **PARTIAL (100% on 6 isolated BR methods; DB-coupled methods justified)** | `16/16` PHPUnit tests (`35` assertions), `BR-01`..`BR-04`, CFG (`M=5`), 16-row MCC & MC/DC pairs (`TicketBusinessRulesTest.php`); overall class coverage `0.51%` (`54/10563`) as DB/`Profile`-coupled methods run via `P06` API tests |
 | **OpenAPI & Generator (`P05`)** | **PASS** | Validated `openapi/glpi-tickets-sqe.openapi.yaml`, EP & 3-point BVA generator + 2-constraint diff (`OPENAPI_GENERATOR.md`) |
 | **API & Integration (`P06`)** | **PASS (with `4` logged GLPI defects)** | `6` tests (`OK (expected failures=2)` in `283.09s` for `DEF-API-03,04`); Workflow 1→2 shared ticket & idempotency verified (`api_test_run.txt`) |
 | **Playwright E2E & Roles (`P07`)** | **PASS** | **`9/9` Playwright tests passing (`21.9m`)** across `UC-01..UC-06` (2 per member × 3 members), keyboard traversal/submit, rejected→corrected→success, & 5 role-access checks (`playwright_e2e_run.txt`) |
@@ -20,7 +20,7 @@
 | **Performance & Recovery (`P10`)** | **PASS (Latency threshold crossed)** | `4/4` k6 runs (`0.00%` failures, `p95=8353–8647ms`); controlled recovery `1/1` passed (`0` duplicates) (`PERFORMANCE_AND_RECOVERY.md`) |
 | **SonarQube Static Analysis (`P11`)** | **PASS** | `sonarqube:community` `26.11.0.134175` (`QualityGate: OK`, `16,425` NCLOC, `2,919` cyclomatic / `4,186` cognitive complexity, `6.9%` dup, `0.6%` overall coverage, `1` critical bug `php:S4824`, `10` major vulns `php:S2245`, `0` code smells) (`SONARQUBE_REPORT.md`) |
 | **Mutation Testing (`P12`)** | **PASS** | Infection `0.35.12`: **`77/78` killed (`98.72%` Covered Code MSI, `100.00%` coverage)** + `35` uncovered sibling mutants captured (`16` analyzed in `MUTATION_TESTING_REPORT.md`) + **`3/3` custom AST operators KILLED** |
-| **CI Quality Gates (`P13`)** | **PASS (Local Verified; Remote PR Pending)** | `.github/workflows/sqe-quality-gate.yml` PyYAML-valid; `verify_sqe_gate.php` verified blocking (`exit 1` under `--max-bugs=0` / `--min-msi=99`) and passing (`exit 0` under SQE policy). Live GitHub Actions PR run pending user push approval (`CI_QUALITY_GATE.md`) |
+| **CI Quality Gates (`P13`)** | **PARTIAL (Local Verified; Remote PR Pending)** | `.github/workflows/sqe-quality-gate.yml` PyYAML-valid; `verify_sqe_gate.php` verified blocking (`exit 1` under `--max-bugs=0` / `--min-msi=99`) and passing (`exit 0` under SQE policy). Live GitHub Actions PR run pending user push approval (`CI_QUALITY_GATE.md`) |
 
 ---
 
@@ -28,7 +28,7 @@
 
 | Criterion | Target | Actual | Status |
 | :--- | :--- | :--- | :---: |
-| **EC-01** | 100% stmt/branch on selected logic + 100% MC/DC pairs | `16/16` unit tests (`35` assertions) + MC/DC pairs passing; **`98.72%` Infection MSI (`100%` covered)** & `3/3` custom AST killed | **PASS** |
+| **EC-01** | 100% stmt/branch on selected logic + 100% MC/DC pairs | `16/16` unit tests (`35` assertions) + MC/DC pairs passing; **`98.72%` Infection MSI (`100%` covered on 6 selected BR methods)** & `3/3` custom AST killed (`0.51%` class-wide justified) | **PASS (Selected Logic)** |
 | **EC-02** | 100% `FR-01`–`FR-08` passing; `0` Critical/High defects; `>=4` role decisions | All 8 FRs & `>=4` role decisions executed (`9/9` E2E pass); **1 Critical (`DEF-API-03`) & 3 Major (`DEF-API-02,04, DEF-PERF-01`) defects remain open** | **FAIL** |
 | **EC-03** | `p95 <= 1000 ms`, failure `< 1%`, `0` duplicates on recovery | Failure `0.00%` & recovery `0` duplicates PASS; `p95 = 8353–8647 ms` **FAIL** | **FAIL** |
 | **EC-04** | CI gate green; ZAP/audit/Lighthouse/axe documented | ZAP `2.17.0`, Composer/npm audits, Lighthouse, axe-core, SonarQube, Mutation & local CI gate all complete; live GitHub PR pending push approval | **PASS (Local) / PARTIAL (Remote PR)** |

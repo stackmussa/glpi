@@ -1,27 +1,27 @@
 # Defect Management, RCA, Pareto & GQM Report (P14)
 
-**Note:** Remote GitHub Issues/PRs are not created yet because remote writes require explicit user approval; all genuine runtime defects (`P06`, `P10`) and static/security findings (`P09`, `P11`) observed during testing are documented below.
+**Note:** Remote GitHub Issues/PRs are not created yet because remote writes require explicit user approval; all genuine runtime defects (`P06`, `P10`) and static/security/accessibility findings (`P08`, `P09`, `P11`) are logged below and mapped directly to [RISK_REGISTER.md](./RISK_REGISTER.md).
 
 ---
 
 ## 1. Genuine Runtime Defect Log (`P06`, `P10`)
 
-| ID | Summary | Severity | Priority | Status | Triage | Evidence |
-| :--- | :--- | :---: | :---: | :--- | :--- | :--- |
-| **DEF-API-01** | `POST /Assistance/Ticket` accepts out-of-range `urgency` (`0`, `6`) with HTTP `201` and silently defaults to `3` | Medium | P2 | Open | Validated in `P06` (`test_02`) | `API_TEST_REPORT.md` |
-| **DEF-API-02** | `PATCH /Assistance/Ticket/{id}` by `Self-Service` returns HTTP `500` (`Failed to update item(s)`) instead of `403 Forbidden` | Major | P2 | Open | Validated in `P06` (`test_03`) | `API_TEST_REPORT.md` |
-| **DEF-API-03** | `PATCH /Assistance/Ticket/{id}` by `Technician` accepts non-existent `status=99` with HTTP `200` and persists `status.id=99` | **Critical** | **P1** | Open | Validated in `P06` (`test_04`) | `API_TEST_REPORT.md` |
-| **DEF-API-04** | `POST /Assistance/Ticket` accepts empty/missing required `name` and `content` with HTTP `201` | Major | P2 | Open | Validated in `P06` (`test_06`) | `API_TEST_REPORT.md` |
-| **DEF-PERF-01** | `POST /Assistance/Ticket` `p95` latency (`8353–8647 ms`) exceeds `1000 ms` threshold in all 4 k6 runs | Major | P2 | Open | Validated in `P10` (`k6-*.json`) | `PERFORMANCE_AND_RECOVERY.md` |
+| ID | Summary | Severity | Priority | Linked Risk | Root Cause | Proposed Fix | Evidence |
+| :--- | :--- | :---: | :---: | :---: | :--- | :--- | :--- |
+| **DEF-API-01** | `POST /Assistance/Ticket` accepts out-of-range `urgency` (`0`, `6`) with HTTP `201` and silently defaults to `3` | Medium | P2 | `PR-03` | `urgency_mask` falls back to `3` instead of API `400` enum validation | Reject `urgency ∉ [1..5]` at HL schema boundary | `API_TEST_REPORT.md` |
+| **DEF-API-02** | `PATCH /Assistance/Ticket/{id}` by `Self-Service` returns HTTP `500` (`Failed to update item(s)`) instead of `403` | Major | P2 | `PR-01`, `PR-06` | Unhandled failed `canUpdateItem()` inside HL update handler | Return HTTP `403 Forbidden` cleanly before persistence | `API_TEST_REPORT.md` |
+| **DEF-API-03** | `PATCH /Assistance/Ticket/{id}` by `Technician` accepts non-existent `status=99` with HTTP `200` and persists `status.id=99` | **Critical** | **P1** | `PR-01`, `PR-06` | Missing server-side `isStatusExists()` enforcement in `ITILController` / `prepareInputForUpdate()` | Enforce `CommonITILObject::isStatusExists($status)` and return `400` | `API_TEST_REPORT.md` |
+| **DEF-API-04** | `POST /Assistance/Ticket` accepts empty/missing required `name` and `content` with HTTP `201` | Major | P2 | `PR-03`, `PR-04` | Required schema constraints not strictly aborted on `POST` payload | Enforce non-empty `name` & `content` validation in HL API | `API_TEST_REPORT.md` |
+| **DEF-PERF-01** | `POST /Assistance/Ticket` `p95` latency (`8353–8647 ms`) exceeds `1000 ms` threshold in all 4 k6 runs | Major | P2 | `PR-08`, `PJ-01` | `APP_ENV=development` profiler + Windows NTFS → WSL2 9p bind-mount I/O overhead | Benchmark in `APP_ENV=production` with container-local cache volume | `PERFORMANCE_AND_RECOVERY.md` |
 
-## 2. Static Analysis, Security & Accessibility Triage Log (`P08`, `P09`, `P11`)
+## 2. Static Analysis, Security & Accessibility Findings Linked to Risks (`P08`, `P09`, `P11`)
 
-| ID | Tool / Source | Finding Summary | Severity / Risk | Triage Status | Evidence |
-| :--- | :--- | :--- | :---: | :--- | :--- |
-| **SA-SONAR-01** | SonarQube (`php:S4824`) | Un-unset loop reference in `src/Glpi/Api/HL/Controller/ITILController.php:2346` (`1` bug) | Critical (Sonar) / Low Runtime | Upstream baseline issue | `SONARQUBE_REPORT.md` |
-| **SA-SONAR-02** | SonarQube (`php:S2245`) | `10` weak PRNG calls (`CommonITILObject.php` ×6, `Ticket.php` ×4) | Major (Sonar) | Needs security context audit | `SONARQUBE_REPORT.md` |
-| **SEC-ZAP-01** | OWASP ZAP `2.17.0` + `composer audit` | `1` High JS lib alert (`DOMPurify 3.4.12`), `10` Composer `twig` CVEs, missing `CSP`/`X-Frame-Options` headers (`367` total passive alerts) | High / Medium | Triaged for production hardening | `SECURITY_ASSESSMENT.md` |
-| **A11Y-GLPI-01** | Lighthouse + `@axe-core` | Upstream `/Form/Render/1` (`6` axe violations, Lighthouse `87`) & `/front/ticket.php` (`3` axe violations, Lighthouse `90`) | Moderate / Serious | Documented; team sample form fixed `5->0` (`100`) | `ACCESSIBILITY_REPORT.md` |
+| ID | Tool / Source | Finding Summary | Severity / Risk | Linked Risk | Root Cause & Proposed Fix | Evidence |
+| :--- | :--- | :--- | :---: | :---: | :--- | :--- |
+| **SA-SONAR-01** | SonarQube (`php:S4824`) | Un-unset `foreach (... as &$...)` reference in `src/Glpi/Api/HL/Controller/ITILController.php:2346` (`1` bug) | Critical (Sonar) | `PR-04` | Loop variable reference stays bound after loop; add `unset($ref)` after `foreach` | `SONARQUBE_REPORT.md` |
+| **SA-SONAR-02** | SonarQube (`php:S2245`) | `10` weak PRNG calls (`CommonITILObject.php` ×6, `Ticket.php` ×4) | Major (Sonar) | `PR-01` | Legacy `mt_rand`/`rand` usage; audit callers and switch security tokens to `random_int()` | `SONARQUBE_REPORT.md` |
+| **SEC-ZAP-01** | OWASP ZAP `2.17.0` + `composer audit` | `1` High JS lib alert (`DOMPurify 3.4.12`), `10` Composer `twig` CVEs (`twig/twig < 3.31.1`), `13` dev `npm` advisories, missing `CSP` / `X-Frame-Options` / `SameSite`, exposed `X-Debug-Token` (`367` total alerts) | High / Medium | `PR-01`, `PR-07` | Upstream vendor versions (`twig`, `TinyMCE/DOMPurify`) + dev-mode Apache/PHP defaults; upgrade `twig` via upstream GLPI patch, enforce Apache `CSP`/`X-Frame-Options`/`nosniff`, disable `APP_ENV=development` profiler & set `expose_php=Off` | `SECURITY_ASSESSMENT.md` |
+| **A11Y-GLPI-01** | Lighthouse + `@axe-core` | Upstream `/Form/Render/1` (`6` axe violations, Lighthouse `87`) & `/front/ticket.php` (`3` axe violations, Lighthouse `90`) | Moderate / Serious | `PR-07` | Missing accessible names/contrast/heading order & small tap targets in GLPI templates; resolved in isolated team page (`72->100`, `5->0` axe), proposed upstream Twig template aria/contrast patches | `ACCESSIBILITY_REPORT.md` |
 
 ---
 

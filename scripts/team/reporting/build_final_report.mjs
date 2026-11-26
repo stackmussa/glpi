@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 const root = path.resolve(import.meta.dirname, '../../..');
 const docsDir = path.join(root, 'docs', 'sqe');
 const outHtml = path.join(root, 'tests', 'team', 'results', 'SQE_Final_Report.html');
-const outPdf = path.resolve(root, '..', 'Project_24I-3131_24I-3022_24I-3126_SectionTBD.pdf');
+const outPdf = path.resolve(root, '..', 'Project_24I-3131_24I-3022_24I-3126_A.pdf');
 
 const orderedDocs = [
   'BASELINE.md',
@@ -55,7 +55,7 @@ const fullHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>SE3002 SQE Final Project Report — GLPI 12.0.2</title>
+<title>SE3002 SQE Final Project Report — Section A — GLPI 12.0.2</title>
 <style>
   @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
   body { font-family: "Segoe UI", Arial, sans-serif; color: #1e293b; line-height: 1.48; font-size: 10.5pt; }
@@ -86,8 +86,9 @@ const fullHtml = `<!DOCTYPE html>
 <body>
   <div class="cover">
     <h1>SE3002 — Software Quality Engineering Final Project (Fall 2026)</h1>
-    <div class="sub">System Under Test: <strong>GLPI 12.0.2</strong> (Assistance / Tickets — Self-Service Creation &amp; Technician Processing)</div>
-    <p><strong>Baseline Commit:</strong> <code>5b02409c08589067f90f6f1c82c274ab5077b173</code> (Tag <code>12.0.2</code>, Branch <code>sqe-work</code>)<br/>
+    <div class="sub"><strong>Section:</strong> A &nbsp;|&nbsp; <strong>System Under Test:</strong> GLPI 12.0.2 (Assistance / Tickets — Self-Service Creation &amp; Technician Processing)</div>
+    <p><strong>Fork Repository:</strong> <code>https://github.com/stackmussa/glpi</code> &nbsp;|&nbsp; <strong>Upstream:</strong> <code>https://github.com/glpi-project/glpi</code><br/>
+       <strong>Baseline Commit:</strong> <code>5b02409c08589067f90f6f1c82c274ab5077b173</code> (Tag <code>12.0.2</code>, Branch <code>sqe-work</code>)<br/>
        <strong>Release Recommendation:</strong> <strong>HOLD (Do Not Release)</strong> — Critical defect <code>DEF-API-03</code> &amp; latency threshold <code>DEF-PERF-01</code> open.</p>
     <table>
       <thead><tr><th>#</th><th>Member Name</th><th>Roll Number</th><th>Assigned Modules / Use Cases</th></tr></thead>
@@ -125,7 +126,7 @@ await page.pdf({
   format: 'A4',
   printBackground: true,
   displayHeaderFooter: true,
-  headerTemplate: '<div style="font-size:8px;width:100%;text-align:right;padding-right:16px;color:#64748b;">SE3002 SQE Fall 2026 — GLPI 12.0.2 (24I-3131, 24I-3022, 24I-3126)</div>',
+  headerTemplate: '<div style="font-size:8px;width:100%;text-align:right;padding-right:16px;color:#64748b;">SE3002 SQE Fall 2026 — Section A — GLPI 12.0.2 (24I-3131, 24I-3022, 24I-3126)</div>',
   footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#64748b;">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>',
   margin: { top: '18mm', bottom: '18mm', left: '16mm', right: '16mm' },
 });
