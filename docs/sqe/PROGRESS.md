@@ -12,7 +12,9 @@
 | **P03** | Team Test Harness, Synthetic Data, Seed/Reset | 2026-11-26 04:28 (+05:00) | 2026-11-26 04:31 (+05:00) | **PASS** | `4123a5909d` | **P04** |
 | **P04** | Unit/White-Box, CFG, MCC and MC/DC | 2026-11-26 04:31 (+05:00) | 2026-11-26 04:36 (+05:00) | **PASS** | `6e617640f0` | **P05** |
 | **P05** | OpenAPI and Constraint-Driven Data Generator | 2026-11-26 04:36 (+05:00) | 2026-11-26 04:42 (+05:00) | **PASS** | `eedf6e366a` | **P06** |
-| **P06** | API and Integration Tests | 2026-11-26 04:42 (+05:00) | 2026-11-26 04:58 (+05:00) | **PASS** | Pending commit | **P07** |
+| **P06** | API and Integration Tests | 2026-11-26 04:42 (+05:00) | 2026-11-26 04:58 (+05:00) | **PASS** | `af8efb099d` | **P07** |
+| **P07** | Playwright Use Cases and Role Tests | 2026-11-26 04:58 (+05:00) | 2026-11-26 05:39 (+05:00) | **PASS** | `8a8b090ae9` | **P08** |
+| **P08** | Accessibility and Usability | 2026-11-26 05:39 (+05:00) | 2026-11-26 05:46 (+05:00) | **PASS** | Pending commit | **P09** |
 
 ---
 
