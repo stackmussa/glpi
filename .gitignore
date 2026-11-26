@@ -65,3 +65,15 @@ phpstan.neon
 /tests/team/results/
 /tests/team/reports/
 /tests/team/.auth/
+
+# Python generated cache
+__pycache__/
+*.py[cod]
+
+# Playwright default test output
+/test-results/
+
+# Local SQE planning and assignment documents - do not commit
+/GLPI_SQE_EXECUTION_PLAN.md
+/prompts.txt
+/SQE_Final_Project Fall 2026.md

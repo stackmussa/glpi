@@ -67,6 +67,13 @@ function ensureUser(string $login, string $firstName, string $realName, int $pro
     return $id;
 }
 
+// Ensure GLPI HL API & legacy API are enabled for SQE automated API testing
+Config::setConfigurationValues('core', [
+    'enable_hlapi'                 => 1,
+    'enable_api'                   => 1,
+    'enable_api_login_credentials' => 1,
+]);
+
 // 1 = Self-Service, 6 = Technician (verified in glpi_profiles)
 $selfServiceId = ensureUser('sqe_selfservice', 'SQE', 'SelfService', 1, $testPassword);
 $technicianId  = ensureUser('sqe_technician', 'SQE', 'Technician', 6, $testPassword);
