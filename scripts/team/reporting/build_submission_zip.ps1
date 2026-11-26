@@ -18,12 +18,17 @@ if (Test-Path $GitStageRoot) { Remove-Item -Recurse -Force $GitStageRoot }
 git init -b init-tmp $GitStageRoot | Out-Null
 Push-Location $GitStageRoot
 try {
-    git fetch --depth=25 --no-tags "file:///$($RepoRoot -replace '\\','/')" `
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    git fetch --quiet --depth=25 --no-tags "file:///$($RepoRoot -replace '\\','/')" `
         "refs/heads/sqe-work:refs/heads/sqe-work" `
         "refs/heads/sqe-baseline:refs/heads/sqe-baseline" `
         "refs/tags/sqe-baseline-2026-11-26:refs/tags/sqe-baseline-2026-11-26" `
-        "refs/tags/12.0.2:refs/tags/12.0.2" 2>&1 | Out-Null
-    git checkout -f sqe-work 2>&1 | Out-Null
+        "refs/tags/12.0.2:refs/tags/12.0.2"
+    if ($LASTEXITCODE -ne 0) { throw "git fetch into staging failed ($LASTEXITCODE)" }
+    git checkout --quiet -f sqe-work
+    if ($LASTEXITCODE -ne 0) { throw "git checkout sqe-work failed ($LASTEXITCODE)" }
+    $ErrorActionPreference = $prevEap
     git remote add origin "https://github.com/stackmussa/glpi"
     git remote add upstream "https://github.com/glpi-project/glpi"
 } finally {
