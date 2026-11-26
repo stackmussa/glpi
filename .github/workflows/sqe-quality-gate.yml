@@ -1,0 +1,32 @@
+name: SQE Quality Gate
+
+on:
+  pull_request:
+    branches: [sqe-work, main, 12.0/bugfixes]
+
+jobs:
+  unit-whitebox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: xdebug
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --no-progress
+      - name: Run Team PHPUnit Suite (BR-01..BR-04 & MC/DC)
+        run: XDEBUG_MODE=coverage vendor/bin/phpunit -c tests/team/phpunit.team.xml --coverage-clover=tests/team/results/unit-clover.xml
+
+  openapi-generator-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install PyYAML & Requests
+        run: pip install pyyaml requests jsonschema
+      - name: Validate OpenAPI Spec & Regenerate EP/BVA Vectors
+        run: python scripts/team/generate_api_data/generate_from_openapi.py --out tests/team/results/ci_generated_api_data.json
