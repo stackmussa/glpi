@@ -1,10 +1,10 @@
 # Defect Management, RCA, Pareto & GQM Report (P14)
 
-**Note:** Remote GitHub Issues/PRs are not created yet because remote writes require explicit user approval; all genuine defects observed during `P06` and `P10` are logged below as local issue drafts.
+**Note:** Remote GitHub Issues/PRs are not created yet because remote writes require explicit user approval; all genuine runtime defects (`P06`, `P10`) and static/security findings (`P09`, `P11`) observed during testing are documented below.
 
 ---
 
-## 1. Genuine Defect Log
+## 1. Genuine Runtime Defect Log (`P06`, `P10`)
 
 | ID | Summary | Severity | Priority | Status | Triage | Evidence |
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
@@ -14,9 +14,18 @@
 | **DEF-API-04** | `POST /Assistance/Ticket` accepts empty/missing required `name` and `content` with HTTP `201` | Major | P2 | Open | Validated in `P06` (`test_06`) | `API_TEST_REPORT.md` |
 | **DEF-PERF-01** | `POST /Assistance/Ticket` `p95` latency (`8353–8647 ms`) exceeds `1000 ms` threshold in all 4 k6 runs | Major | P2 | Open | Validated in `P10` (`k6-*.json`) | `PERFORMANCE_AND_RECOVERY.md` |
 
+## 2. Static Analysis, Security & Accessibility Triage Log (`P08`, `P09`, `P11`)
+
+| ID | Tool / Source | Finding Summary | Severity / Risk | Triage Status | Evidence |
+| :--- | :--- | :--- | :---: | :--- | :--- |
+| **SA-SONAR-01** | SonarQube (`php:S4824`) | Un-unset loop reference in `src/Glpi/Api/HL/Controller/ITILController.php:2346` (`1` bug) | Critical (Sonar) / Low Runtime | Upstream baseline issue | `SONARQUBE_REPORT.md` |
+| **SA-SONAR-02** | SonarQube (`php:S2245`) | `10` weak PRNG calls (`CommonITILObject.php` ×6, `Ticket.php` ×4) | Major (Sonar) | Needs security context audit | `SONARQUBE_REPORT.md` |
+| **SEC-ZAP-01** | OWASP ZAP `2.17.0` + `composer audit` | `1` High JS lib alert (`DOMPurify 3.4.12`), `10` Composer `twig` CVEs, missing `CSP`/`X-Frame-Options` headers (`367` total passive alerts) | High / Medium | Triaged for production hardening | `SECURITY_ASSESSMENT.md` |
+| **A11Y-GLPI-01** | Lighthouse + `@axe-core` | Upstream `/Form/Render/1` (`6` axe violations, Lighthouse `87`) & `/front/ticket.php` (`3` axe violations, Lighthouse `90`) | Moderate / Serious | Documented; team sample form fixed `5->0` (`100`) | `ACCESSIBILITY_REPORT.md` |
+
 ---
 
-## 2. Root Cause Analysis (2 Major/Critical Defects)
+## 3. Root Cause Analysis (2 Major/Critical Runtime Defects)
 
 ### RCA-01: `DEF-API-03` — HL API Accepts Invalid `status=99`
 - **5 Whys:**
@@ -38,7 +47,7 @@
 
 ---
 
-## 3. Pareto Analysis (By Category)
+## 4. Pareto Analysis (Runtime Defects by Category)
 
 | Category | Count | % of Total | Cumulative % |
 | :--- | :---: | :---: | :---: |
@@ -48,8 +57,9 @@
 
 ---
 
-## 4. GQM Metrics (Measured)
+## 5. GQM Metrics (Measured)
 
-- **Defect Density:** `5 defects / 8 functional requirements = 0.625 defects/FR` (scope: `FR-01`–`FR-08`).
+- **Runtime Defect Density:** `5 defects / 8 functional requirements = 0.625 defects/FR` (scope: `FR-01`–`FR-08`).
 - **Requirements Coverage:** `8 / 8` (`100%`) of `FR-01`–`FR-08` have executed unit, API, and/or Playwright tests.
-- **Reopen Rate:** `0 / 0` (`N/A` — no defects closed/reopened yet in this initial test cycle).
+- **Mutation Adequacy (`P12`):** `98.72%` Covered Code MSI (`77/78` Infection + `3/3` custom AST killed).
+- **Reopen Rate:** `0 / 0` (`N/A` — baseline GLPI `12.0.2` frozen unmodified; no upstream defects closed/reopened yet).

@@ -77,3 +77,6 @@ __pycache__/
 /GLPI_SQE_EXECUTION_PLAN.md
 /prompts.txt
 /SQE_Final_Project Fall 2026.md
+
+# Project-local SQE tools cache on E:
+/.sqe-tools/

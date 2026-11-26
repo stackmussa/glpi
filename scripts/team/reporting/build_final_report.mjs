@@ -1,0 +1,134 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { marked } from 'marked';
+import { chromium } from 'playwright';
+
+const root = path.resolve(import.meta.dirname, '../../..');
+const docsDir = path.join(root, 'docs', 'sqe');
+const outHtml = path.join(root, 'tests', 'team', 'results', 'SQE_Final_Report.html');
+const outPdf = path.resolve(root, '..', 'Project_24I-3131_24I-3022_24I-3126_SectionTBD.pdf');
+
+const orderedDocs = [
+  'BASELINE.md',
+  'SETUP.md',
+  'ENVIRONMENT.md',
+  'TEAM_OWNERSHIP.md',
+  'WORKFLOW_SCOPE.md',
+  'REQUIREMENTS.md',
+  'BUSINESS_RULES.md',
+  'TEST_BASIS.md',
+  'TEST_PLAN.md',
+  'RISK_REGISTER.md',
+  'EXIT_CRITERIA.md',
+  'ESTIMATION.md',
+  'TRACEABILITY.md',
+  'WHITEBOX_CFG_MCDC.md',
+  'SONARQUBE_REPORT.md',
+  'MUTATION_TESTING_REPORT.md',
+  'OPENAPI_GENERATOR.md',
+  'API_TEST_REPORT.md',
+  'USE_CASES.md',
+  'ACCESSIBILITY_REPORT.md',
+  'SECURITY_ASSESSMENT.md',
+  'PERFORMANCE_AND_RECOVERY.md',
+  'CI_QUALITY_GATE.md',
+  'DEFECTS_RCA_GQM.md',
+  'TEST_COMPLETION_REPORT.md',
+  'PROGRESS.md',
+  'FINAL_AUDIT.md',
+  'AI_USE_LOG.md',
+];
+
+const sectionsHtml = orderedDocs
+  .filter((f) => fs.existsSync(path.join(docsDir, f)))
+  .map((f, idx) => {
+    const md = fs.readFileSync(path.join(docsDir, f), 'utf8');
+    const html = marked.parse(md);
+    return `<section class="doc-section" id="sec-${idx + 1}">
+      <div class="sec-meta">Section ${idx + 1} · <code>docs/sqe/${f}</code></div>
+      ${html}
+    </section>`;
+  })
+  .join('\n<hr class="page-break" />\n');
+
+const fullHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SE3002 SQE Final Project Report — GLPI 12.0.2</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1e293b; line-height: 1.48; font-size: 10.5pt; }
+  .cover { border: 2px solid #0f172a; padding: 28px 30px; border-radius: 8px; margin-bottom: 24px; background: #f8fafc; }
+  .cover h1 { margin: 0 0 8px 0; font-size: 20pt; color: #0f172a; }
+  .cover .sub { font-size: 12pt; color: #334155; margin-bottom: 16px; }
+  .cover table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  .cover th, .cover td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; }
+  .cover th { background: #e2e8f0; }
+  .toc { margin: 16px 0 24px 0; padding: 14px 18px; background: #f1f5f9; border-radius: 6px; }
+  .toc h2 { margin-top: 0; font-size: 13pt; }
+  .toc ol { columns: 2; margin: 0; padding-left: 18px; font-size: 9.5pt; }
+  .sec-meta { font-size: 8.5pt; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  h1, h2, h3 { color: #0f172a; page-break-after: avoid; }
+  h1 { font-size: 15pt; border-bottom: 2px solid #cbd5e1; padding-bottom: 4px; }
+  h2 { font-size: 12.5pt; margin-top: 14px; }
+  h3 { font-size: 11pt; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9pt; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 600; }
+  code { font-family: Consolas, "Courier New", monospace; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; font-size: 8.8pt; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 6px; overflow-x: auto; font-size: 8.2pt; page-break-inside: avoid; }
+  pre code { background: transparent; color: inherit; padding: 0; }
+  hr.page-break { border: 0; page-break-before: always; margin: 0; }
+</style>
+</head>
+<body>
+  <div class="cover">
+    <h1>SE3002 — Software Quality Engineering Final Project (Fall 2026)</h1>
+    <div class="sub">System Under Test: <strong>GLPI 12.0.2</strong> (Assistance / Tickets — Self-Service Creation &amp; Technician Processing)</div>
+    <p><strong>Baseline Commit:</strong> <code>5b02409c08589067f90f6f1c82c274ab5077b173</code> (Tag <code>12.0.2</code>, Branch <code>sqe-work</code>)<br/>
+       <strong>Release Recommendation:</strong> <strong>HOLD (Do Not Release)</strong> — Critical defect <code>DEF-API-03</code> &amp; latency threshold <code>DEF-PERF-01</code> open.</p>
+    <table>
+      <thead><tr><th>#</th><th>Member Name</th><th>Roll Number</th><th>Assigned Modules / Use Cases</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Nisar Ahmad</td><td><code>24I-3131</code></td><td>SonarQube, PHPUnit White-Box / CFG / MC-DC, Mutation Testing, CI Gate, UC-01 &amp; UC-02</td></tr>
+        <tr><td>2</td><td>Mussa Raza</td><td><code>24I-3022</code></td><td>OpenAPI 3.x Spec, Constraint EP/BVA Generator, API &amp; Shared-Record Integration, UC-03 &amp; UC-04</td></tr>
+        <tr><td>3</td><td>Muhammad Zain</td><td><code>24I-3126</code></td><td>Playwright E2E &amp; Role Access, Accessibility (Lighthouse/axe), OWASP ZAP Passive &amp; Audits, k6 &amp; Recovery, UC-05 &amp; UC-06</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="toc">
+    <h2>Contents</h2>
+    <ol>
+      ${orderedDocs
+        .filter((f) => fs.existsSync(path.join(docsDir, f)))
+        .map((f) => `<li><code>docs/sqe/${f}</code></li>`)
+        .join('\n')}
+    </ol>
+  </div>
+
+  <hr class="page-break" />
+  ${sectionsHtml}
+</body>
+</html>`;
+
+fs.mkdirSync(path.dirname(outHtml), { recursive: true });
+fs.writeFileSync(outHtml, fullHtml, 'utf8');
+
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage();
+await page.setContent(fullHtml, { waitUntil: 'load' });
+await page.pdf({
+  path: outPdf,
+  format: 'A4',
+  printBackground: true,
+  displayHeaderFooter: true,
+  headerTemplate: '<div style="font-size:8px;width:100%;text-align:right;padding-right:16px;color:#64748b;">SE3002 SQE Fall 2026 — GLPI 12.0.2 (24I-3131, 24I-3022, 24I-3126)</div>',
+  footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#64748b;">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>',
+  margin: { top: '18mm', bottom: '18mm', left: '16mm', right: '16mm' },
+});
+await browser.close();
+console.log('HTML written:', outHtml);
+console.log('PDF written:', outPdf, 'size:', fs.statSync(outPdf).size);

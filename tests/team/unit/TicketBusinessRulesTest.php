@@ -35,11 +35,12 @@ final class TicketBusinessRulesTest extends TestCase
         $originalMatrix = $CFG_GLPI[Ticket::MATRIX_FIELD] ?? [];
 
         $CFG_GLPI[Ticket::MATRIX_FIELD] = [
-            1 => [1 => 1, 3 => 2, 5 => 3],
+            1 => [1 => 1, 3 => 2, 5 => 5],
             3 => [1 => 2, 3 => 3, 5 => 4],
             5 => [1 => 3, 3 => 4, 5 => 5],
         ];
         $this->assertSame(1, Ticket::computePriority(1, 1));
+        $this->assertSame(5, Ticket::computePriority(1, 5)); // non-mean matrix override kills Coalesce mutant
         $this->assertSame(3, Ticket::computePriority(3, 3));
         $this->assertSame(5, Ticket::computePriority(5, 5));
 
@@ -123,6 +124,10 @@ final class TicketBusinessRulesTest extends TestCase
                     CommonITILObject::SOLVED   => 0,
                     CommonITILObject::CLOSED   => 0,
                 ],
+                CommonITILObject::ASSIGNED => [
+                    CommonITILObject::INCOMING => 0,
+                    CommonITILObject::SOLVED   => 0,
+                ],
             ],
         ];
 
@@ -131,11 +136,19 @@ final class TicketBusinessRulesTest extends TestCase
         $this->assertArrayHasKey(CommonITILObject::INCOMING, $allowedSelfService);
         $this->assertArrayNotHasKey(CommonITILObject::ASSIGNED, $allowedSelfService);
 
+        $allowedAssignedSelfService = Ticket::getAllowedStatusArray(CommonITILObject::ASSIGNED);
+        $this->assertArrayHasKey(CommonITILObject::ASSIGNED, $allowedAssignedSelfService);
+        $this->assertArrayNotHasKey(CommonITILObject::INCOMING, $allowedAssignedSelfService);
+
         // Technician profile matrix: empty restrictions => valid statuses allowed, invalid status rejected
         $_SESSION['glpiactiveprofile'] = ['ticket_status' => []];
         $this->assertTrue(Ticket::isAllowedStatus(CommonITILObject::INCOMING, CommonITILObject::ASSIGNED));
         $this->assertTrue(Ticket::isAllowedStatus(CommonITILObject::ASSIGNED, CommonITILObject::SOLVED));
         $this->assertFalse(Ticket::isAllowedStatus(CommonITILObject::INCOMING, 999));
+
+        $allowedAssignedTech = Ticket::getAllowedStatusArray(CommonITILObject::ASSIGNED);
+        $this->assertArrayHasKey(CommonITILObject::ASSIGNED, $allowedAssignedTech);
+        $this->assertArrayHasKey(CommonITILObject::SOLVED, $allowedAssignedTech);
 
         // Missing matrix key branch (e.g., uninitialized profile)
         $_SESSION['glpiactiveprofile'] = [];
@@ -145,6 +158,7 @@ final class TicketBusinessRulesTest extends TestCase
         $_SESSION['glpiactiveprofile'] = ['ticket_status' => []];
         $allowedFallback = Ticket::getAllowedStatusArray(999);
         $this->assertArrayHasKey(CommonITILObject::INCOMING, $allowedFallback);
+        $this->assertArrayHasKey(CommonITILObject::ASSIGNED, $allowedFallback);
     }
 
     /**
