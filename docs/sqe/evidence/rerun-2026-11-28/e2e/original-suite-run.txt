@@ -1,0 +1,16 @@
+
+Running 9 tests using 1 worker
+
+  ✓  1 tests/team/e2e/ticket-workflows.spec.mjs:48:3 › GLPI 12.0.2 Assistance / Tickets — UC-01..UC-06 (3 Members × 2 UCs) › UC-01 Exc-2: Unauthenticated user is blocked and prompted to log in (3.0s)
+  ✓  2 tests/team/e2e/ticket-workflows.spec.mjs:54:3 › GLPI 12.0.2 Assistance / Tickets — UC-01..UC-06 (3 Members × 2 UCs) › UC-01 Exc-1 & Main: Invalid empty input rejected with mandatory error, then corrected ticket creation succeeds (26.6s)
+  ✓  3 tests/team/e2e/ticket-workflows.spec.mjs:82:3 › GLPI 12.0.2 Assistance / Tickets — UC-01..UC-06 (3 Members × 2 UCs) › UC-01 Alt-1: Keyboard focus traversal and keyboard submission (28.7s)
+  ✓  4 tests/team/e2e/ticket-workflows.spec.mjs:107:3 › GLPI 12.0.2 Assistance / Tickets — UC-01..UC-06 (3 Members × 2 UCs) › UC-01 Alt-2 & UC-02 Main/Alt-1: Self-Service creates tickets at Urgency 4, 5 (Very High), and 1 (Very Low) (54.1s)
+  ✓  5 tests/team/e2e/ticket-workflows.spec.mjs:127:3 › GLPI 12.0.2 Assistance / Tickets — UC-01..UC-06 (3 Members × 2 UCs) › UC-02 Alt-2, Exc-1 & Role Decisions (1 & 2): Self-Service portal allowed, Admin Config denied (29.7s)
+  ✓  6 tests/team/e2e/ticket-workflows.spec.mjs:144:3 › GLPI 12.0.2 Assistance / Tickets — UC-01..UC-06 (3 Members × 2 UCs) › UC-03 Main, Alt-1, Alt-2 & Role Decisions (3 & 4): Technician accesses list, opens ticket, updates status 1->2 (36.9s)
+  ✓  7 tests/team/e2e/ticket-workflows.spec.mjs:175:3 › GLPI 12.0.2 Assistance / Tickets — UC-01..UC-06 (3 Members × 2 UCs) › UC-04 Main, Alt-1 & Alt-2: Technician updates urgency=4 and Pending (4), verifies persistence (1.9m)
+  ✓  8 tests/team/e2e/ticket-workflows.spec.mjs:195:3 › GLPI 12.0.2 Assistance / Tickets — UC-01..UC-06 (3 Members × 2 UCs) › UC-05 Main, Alt-1 & Exc-1: Cross-workflow Self-Service create -> clear session -> Technician triage handover (1.0m)
+  ✓  9 tests/team/e2e/ticket-workflows.spec.mjs:235:3 › GLPI 12.0.2 Assistance / Tickets — UC-01..UC-06 (3 Members × 2 UCs) › UC-03 Exc-1, UC-04 Exc-2 & UC-06 Exc-1/2: Missing ticket ID & post-logout boundary checks (26.7s)
+
+  Slow test file: tests/team/e2e/ticket-workflows.spec.mjs (6.4m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  9 passed (6.4m)

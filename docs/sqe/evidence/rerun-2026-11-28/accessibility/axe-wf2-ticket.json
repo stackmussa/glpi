@@ -1,0 +1,623 @@
+{
+  "url": "http://127.0.0.1:8080/front/ticket.form.php?id=1",
+  "useCases": "UC-03, UC-04, UC-05",
+  "violations": [
+    {
+      "id": "accesskeys",
+      "impact": "serious",
+      "tags": [
+        "cat.keyboard",
+        "best-practice"
+      ],
+      "description": "Ensure every accesskey attribute value is unique",
+      "help": "accesskey attribute value should be unique",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/accesskeys?application=playwright",
+      "nodes": [
+        {
+          "any": [],
+          "all": [],
+          "none": [
+            {
+              "id": "accesskeys",
+              "data": "n",
+              "relatedNodes": [
+                {
+                  "html": "<a class=\"dropdown-item \" href=\"/front/recurrentchange.php\" accesskey=\"n\">\n                  <i class=\"ti ti-alarm\" aria-hidden=\"true\"></i>\n                  <span class=\"text-wrap\">\n                     Recurre<u>n</u>t changes\n                  </span>\n               </a>",
+                  "target": [
+                    "a[href$=\"recurrentchange.php\"]"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "Document has multiple elements with the same accesskey"
+            }
+          ],
+          "impact": "serious",
+          "html": "<a class=\"dropdown-item \" href=\"/front/ticketrecurrent.php\" accesskey=\"n\">\n                  <i class=\"ti ti-alarm\" aria-hidden=\"true\"></i>\n                  <span class=\"text-wrap\">\n                     Recurre<u>n</u>t tickets\n                  </span>\n               </a>",
+          "target": [
+            "a[href$=\"ticketrecurrent.php\"]"
+          ],
+          "failureSummary": "Fix all of the following:\n  Document has multiple elements with the same accesskey"
+        }
+      ]
+    },
+    {
+      "id": "aria-allowed-attr",
+      "impact": "critical",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-7.1.1"
+      ],
+      "description": "Ensure an element's role supports its ARIA attributes",
+      "help": "Elements must only use supported ARIA attributes",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/aria-allowed-attr?application=playwright",
+      "nodes": [
+        {
+          "any": [],
+          "all": [
+            {
+              "id": "aria-allowed-attr",
+              "data": [
+                "aria-expanded=\"false\""
+              ],
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "ARIA attribute is not allowed: aria-expanded=\"false\""
+            }
+          ],
+          "none": [],
+          "impact": "critical",
+          "html": "<input class=\"form-control   form-control input\" placeholder=\"YYYY-MM-DD HH:MM:SS\" tabindex=\"0\" type=\"text\" aria-label=\"Opening date\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-controls=\"date_195934157_input_calendar\">",
+          "target": [
+            "input[aria-label=\"Opening date\"]"
+          ],
+          "failureSummary": "Fix all of the following:\n  ARIA attribute is not allowed: aria-expanded=\"false\""
+        }
+      ]
+    },
+    {
+      "id": "aria-allowed-role",
+      "impact": "minor",
+      "tags": [
+        "cat.aria",
+        "best-practice"
+      ],
+      "description": "Ensure role attribute has an appropriate value for the element",
+      "help": "ARIA role should be appropriate for the element",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/aria-allowed-role?application=playwright",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "aria-allowed-role",
+              "data": [
+                "searchbox"
+              ],
+              "relatedNodes": [],
+              "impact": "minor",
+              "message": "ARIA role searchbox is not allowed for given element"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "minor",
+          "html": "<textarea class=\"select2-search__field\" type=\"search\" tabindex=\"0\" autocorrect=\"off\" autocapitalize=\"none\" spellcheck=\"false\" role=\"searchbox\" aria-autocomplete=\"list\" autocomplete=\"off\" aria-label=\"Search\" aria-describedby=\"select2-actor_602973951-container\" placeholder=\"\" ...>",
+          "target": [
+            "span[data-select2-id=\"select2-data-34-i2pu\"] > .selection > .select2-selection--multiple.actor-field.select2-selection > .select2-search.select2-search--inline > textarea"
+          ],
+          "failureSummary": "Fix any of the following:\n  ARIA role searchbox is not allowed for given element"
+        },
+        {
+          "any": [
+            {
+              "id": "aria-allowed-role",
+              "data": [
+                "searchbox"
+              ],
+              "relatedNodes": [],
+              "impact": "minor",
+              "message": "ARIA role searchbox is not allowed for given element"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "minor",
+          "html": "<textarea class=\"select2-search__field\" type=\"search\" tabindex=\"0\" autocorrect=\"off\" autocapitalize=\"none\" spellcheck=\"false\" role=\"searchbox\" aria-autocomplete=\"list\" autocomplete=\"off\" aria-label=\"Search\" aria-describedby=\"select2-actor_1440154866-container\" placeholder=\"\" ...>",
+          "target": [
+            "span[data-select2-id=\"select2-data-37-h3kl\"] > .selection > .select2-selection--multiple.actor-field.select2-selection > .select2-search.select2-search--inline > textarea"
+          ],
+          "failureSummary": "Fix any of the following:\n  ARIA role searchbox is not allowed for given element"
+        },
+        {
+          "any": [
+            {
+              "id": "aria-allowed-role",
+              "data": [
+                "searchbox"
+              ],
+              "relatedNodes": [],
+              "impact": "minor",
+              "message": "ARIA role searchbox is not allowed for given element"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "minor",
+          "html": "<textarea class=\"select2-search__fiel...\" type=\"search\" tabindex=\"0\" autocorrect=\"off\" autocapitalize=\"none\" spellcheck=\"false\" role=\"searchbox\" aria-autocomplete=\"list\" autocomplete=\"off\" aria-label=\"Search\" aria-describedby=\"select2-actor_430014...\" placeholder=\"\" disabled=\"\" ...>",
+          "target": [
+            "span[data-select2-id=\"select2-data-38-dmtr\"] > .selection > .select2-selection--multiple.actor-field.select2-selection > .select2-search.select2-search--inline > textarea"
+          ],
+          "failureSummary": "Fix any of the following:\n  ARIA role searchbox is not allowed for given element"
+        }
+      ]
+    },
+    {
+      "id": "aria-input-field-name",
+      "impact": "serious",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "TTv5",
+        "TT5.c",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-11.1.1"
+      ],
+      "description": "Ensure every ARIA input field has an accessible name",
+      "help": "ARIA input fields must have an accessible name",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/aria-input-field-name?application=playwright",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "aria-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "aria-label attribute does not exist or is empty"
+            },
+            {
+              "id": "aria-labelledby",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+            },
+            {
+              "id": "non-empty-title",
+              "data": {
+                "messageKey": "noAttr"
+              },
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Element has no title attribute"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<span class=\"select2-selection select2-selection--multiple actor-field\" role=\"combobox\" aria-haspopup=\"true\" aria-expanded=\"false\" tabindex=\"-1\" aria-disabled=\"false\">",
+          "target": [
+            "span[data-select2-id=\"select2-data-34-i2pu\"] > .selection > .select2-selection--multiple.actor-field.select2-selection"
+          ],
+          "failureSummary": "Fix any of the following:\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+        },
+        {
+          "any": [
+            {
+              "id": "aria-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "aria-label attribute does not exist or is empty"
+            },
+            {
+              "id": "aria-labelledby",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+            },
+            {
+              "id": "non-empty-title",
+              "data": {
+                "messageKey": "noAttr"
+              },
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Element has no title attribute"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<span class=\"select2-selection select2-selection--multiple actor-field\" role=\"combobox\" aria-haspopup=\"true\" aria-expanded=\"false\" tabindex=\"-1\" aria-disabled=\"false\">",
+          "target": [
+            "span[data-select2-id=\"select2-data-37-h3kl\"] > .selection > .select2-selection--multiple.actor-field.select2-selection"
+          ],
+          "failureSummary": "Fix any of the following:\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+        },
+        {
+          "any": [
+            {
+              "id": "aria-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "aria-label attribute does not exist or is empty"
+            },
+            {
+              "id": "aria-labelledby",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+            },
+            {
+              "id": "non-empty-title",
+              "data": {
+                "messageKey": "noAttr"
+              },
+              "relatedNodes": [],
+              "impact": "serious",
+              "message": "Element has no title attribute"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<span class=\"select2-selection select2-selection--multiple actor-field\" role=\"combobox\" aria-haspopup=\"true\" aria-expanded=\"false\" tabindex=\"-1\" aria-disabled=\"true\">",
+          "target": [
+            "span[data-select2-id=\"select2-data-38-dmtr\"] > .selection > .select2-selection--multiple.actor-field.select2-selection"
+          ],
+          "failureSummary": "Fix any of the following:\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+        }
+      ]
+    },
+    {
+      "id": "aria-valid-attr-value",
+      "impact": "critical",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-7.1.1"
+      ],
+      "description": "Ensure all ARIA attributes have valid values",
+      "help": "ARIA attributes must conform to valid values",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/aria-valid-attr-value?application=playwright",
+      "nodes": [
+        {
+          "any": [],
+          "all": [
+            {
+              "id": "aria-valid-attr-value",
+              "data": [
+                "aria-controls=\"ticket-main\""
+              ],
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Invalid ARIA attribute value: aria-controls=\"ticket-main\""
+            }
+          ],
+          "none": [],
+          "impact": "critical",
+          "html": "<button class=\"accordion-button \" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#item-main\" aria-expanded=\"true\" aria-controls=\"ticket-main\">",
+          "target": [
+            "button[data-bs-target=\"#item-main\"]"
+          ],
+          "failureSummary": "Fix all of the following:\n  Invalid ARIA attribute value: aria-controls=\"ticket-main\""
+        }
+      ]
+    },
+    {
+      "id": "button-name",
+      "impact": "critical",
+      "tags": [
+        "cat.name-role-value",
+        "wcag2a",
+        "wcag412",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT6.a",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-11.9.1"
+      ],
+      "description": "Ensure buttons have discernible text",
+      "help": "Buttons must have discernible text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/button-name?application=playwright",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "button-has-visible-text",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element does not have inner text that is visible to screen readers"
+            },
+            {
+              "id": "aria-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "aria-label attribute does not exist or is empty"
+            },
+            {
+              "id": "aria-labelledby",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+            },
+            {
+              "id": "non-empty-title",
+              "data": {
+                "messageKey": "noAttr"
+              },
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element has no title attribute"
+            },
+            {
+              "id": "implicit-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element does not have an implicit (wrapped) <label>"
+            },
+            {
+              "id": "explicit-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element does not have an explicit <label>"
+            },
+            {
+              "id": "presentational-role",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "critical",
+          "html": "<button class=\"btn btn-icon btn-outline-secondary\" type=\"button\" id=\"single-action\" data-bs-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\">\n      <i class=\"ti ti-dots-vertical\" aria-hidden=\"true\"></i>\n         </button>",
+          "target": [
+            "#single-action"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        }
+      ]
+    },
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "tags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT",
+        "RGAAv4",
+        "RGAA-3.2.1"
+      ],
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=playwright",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "fgColor": "#606f91",
+                "bgColor": "#5ca3d6",
+                "contrastRatio": 1.83,
+                "fontSize": "12.0pt (16px)",
+                "fontWeight": "normal",
+                "messageKey": null,
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [
+                {
+                  "html": "<span class=\"avatar  rounded \" style=\" background-color: #5ca3d6; aspect-ratio: 1;\">\n                  ST\n         </span>",
+                  "target": [
+                    ".ms-md-4 > .btn-group > .order-md-last.user-menu.navbar-nav > .dropdown.nav-item > .lh-1.text-reset.user-menu-dropdown-toggle > .avatar.rounded"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "Element has insufficient color contrast of 1.83 (foreground color: #606f91, background color: #5ca3d6, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<span class=\"avatar  rounded \" style=\" background-color: #5ca3d6; aspect-ratio: 1;\">\n                  ST\n         </span>",
+          "target": [
+            ".ms-md-4 > .btn-group > .order-md-last.user-menu.navbar-nav > .dropdown.nav-item > .lh-1.text-reset.user-menu-dropdown-toggle > .avatar.rounded"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.83 (foreground color: #606f91, background color: #5ca3d6, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "fgColor": "#606f91",
+                "bgColor": "#bad65c",
+                "contrastRatio": 3.07,
+                "fontSize": "10.5pt (14px)",
+                "fontWeight": "normal",
+                "messageKey": null,
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [
+                {
+                  "html": "<span class=\"avatar avatar-md rounded \" style=\" background-color: #bad65c; aspect-ratio: 1;\">\n                  SS\n         </span>",
+                  "target": [
+                    ".col-auto.flex-column.d-flex > .align-items-center.d-flex[href=\"/front/user.form.php?id=7\"] > .avatar-md.avatar.rounded"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "Element has insufficient color contrast of 3.07 (foreground color: #606f91, background color: #bad65c, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<span class=\"avatar avatar-md rounded \" style=\" background-color: #bad65c; aspect-ratio: 1;\">\n                  SS\n         </span>",
+          "target": [
+            ".col-auto.flex-column.d-flex > .align-items-center.d-flex[href=\"/front/user.form.php?id=7\"] > .avatar-md.avatar.rounded"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.07 (foreground color: #606f91, background color: #bad65c, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "fgColor": "#606f91",
+                "bgColor": "#efefee",
+                "contrastRatio": 4.36,
+                "fontSize": "7.9pt (10.5px)",
+                "fontWeight": "normal",
+                "messageKey": null,
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [
+                {
+                  "html": "<span class=\"badge bg-secondary-lt\">",
+                  "target": [
+                    ".bg-secondary-lt"
+                  ]
+                },
+                {
+                  "html": "<li class=\"select2-selection__choice\" title=\"\n         SelfService SQE\n      \" data-select2-id=\"select2-data-36-5z0r\">",
+                  "target": [
+                    ".select2-selection__choice"
+                  ]
+                },
+                {
+                  "html": "<span class=\"select2-selection select2-selection--multiple actor-field\" role=\"combobox\" aria-haspopup=\"true\" aria-expanded=\"false\" tabindex=\"-1\" aria-disabled=\"false\">",
+                  "target": [
+                    "span[data-select2-id=\"select2-data-34-i2pu\"] > .selection > .select2-selection--multiple.actor-field.select2-selection"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "Element has insufficient color contrast of 4.36 (foreground color: #606f91, background color: #efefee, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<a ...>",
+          "target": [
+            ".bg-secondary-lt > a"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.36 (foreground color: #606f91, background color: #efefee, font size: 7.9pt (10.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "fgColor": "#ffffff",
+                "bgColor": "#059669",
+                "contrastRatio": 3.76,
+                "fontSize": "9.8pt (13px)",
+                "fontWeight": "normal",
+                "messageKey": null,
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [
+                {
+                  "html": "<span class=\"sf-toolbar-status sf-toolbar-status-green\">200</span>",
+                  "target": [
+                    ".sf-toolbar-icon > .sf-toolbar-status-green.sf-toolbar-status"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "Element has insufficient color contrast of 3.76 (foreground color: #ffffff, background color: #059669, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<span class=\"sf-toolbar-status sf-toolbar-status-green\">200</span>",
+          "target": [
+            ".sf-toolbar-icon > .sf-toolbar-status-green.sf-toolbar-status"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.76 (foreground color: #ffffff, background color: #059669, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+        }
+      ]
+    },
+    {
+      "id": "landmark-unique",
+      "impact": "moderate",
+      "tags": [
+        "cat.semantics",
+        "best-practice"
+      ],
+      "description": "Ensure landmarks are unique",
+      "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/landmark-unique?application=playwright",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "landmark-is-unique",
+              "data": {
+                "role": "region",
+                "accessibleText": "ticket"
+              },
+              "relatedNodes": [
+                {
+                  "html": "<section id=\"item-main\" class=\"accordion-collapse collapse show\" aria-labelledby=\"heading-main-item\">",
+                  "target": [
+                    "#item-main"
+                  ]
+                }
+              ],
+              "impact": "moderate",
+              "message": "The landmark must have a unique aria-label, aria-labelledby, or title to make landmarks distinguishable"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "moderate",
+          "html": "<section class=\"accordion-item\" aria-label=\"Ticket\">",
+          "target": [
+            ".accordion-item[aria-label=\"Ticket\"]"
+          ],
+          "failureSummary": "Fix any of the following:\n  The landmark must have a unique aria-label, aria-labelledby, or title to make landmarks distinguishable"
+        }
+      ]
+    }
+  ],
+  "passes": 47
+}
