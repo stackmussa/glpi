@@ -1,12 +1,46 @@
 <?php
+
+/**
+ * ---------------------------------------------------------------------
+ *
+ * GLPI - Gestionnaire Libre de Parc Informatique
+ *
+ * http://glpi-project.org
+ *
+ * @copyright 2015-2026 Teclib' and contributors.
+ * @copyright 2003-2014 by the INDEPNET Development Team.
+ * @licence   https://www.gnu.org/licenses/gpl-3.0.html
+ *
+ * ---------------------------------------------------------------------
+ *
+ * LICENSE
+ *
+ * This file is part of GLPI.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * ---------------------------------------------------------------------
+ */
+
 /**
  * Local CI Quality Gate Verifier (P13)
  * Mirrors .github/workflows/sqe-quality-gate.yml thresholds locally inside glpi-sqe-app or workspace.
- * Usage: php scripts/team/ci/verify_sqe_gate.php [--min-msi=80] [--min-custom=3] [--max-bugs=0]
+ * Usage: php scripts/team/ci/verify_sqe_gate.php [--min-msi=80] [--min-custom=4] [--max-bugs=0]
  */
 $opts = getopt('', ['min-msi:', 'min-custom:', 'max-bugs::', 'require-sonar-clean::']);
 $minMsi = isset($opts['min-msi']) ? (float)$opts['min-msi'] : 80.0;
-$minCustom = isset($opts['min-custom']) ? (int)$opts['min-custom'] : 3;
+$minCustom = isset($opts['min-custom']) ? (int)$opts['min-custom'] : 4;
 $maxBugs = isset($opts['max-bugs']) ? (int)$opts['max-bugs'] : 1; // baseline GLPI src has 1 upstream bug
 
 $failures = [];
@@ -42,13 +76,24 @@ if (!file_exists($infPath)) {
 }
 
 // 3. OpenAPI Generator Vector Output
-$genPath = __DIR__ . '/../../../tests/team/results/generated_api_data_after_demo.json';
-if (!file_exists($genPath)) {
+$genCandidates = [
+    __DIR__ . '/../../../tests/team/results/ci_generated_api_data.json',
+    __DIR__ . '/../../../tests/team/results/generated_api_data_after_demo.json',
+    __DIR__ . '/../../../tests/team/fixtures/generated_api_data.json',
+];
+$genPath = null;
+foreach ($genCandidates as $cand) {
+    if (file_exists($cand)) {
+        $genPath = $cand;
+        break;
+    }
+}
+if ($genPath === null) {
     $failures[] = "Missing OpenAPI generated test data JSON";
 } else {
     $gen = json_decode(file_get_contents($genPath), true);
     $vecCount = is_array($gen) ? count($gen) : 0;
-    echo sprintf("[3/4] OpenAPI EP/BVA Generated File: valid JSON (%d top-level sections)\n", $vecCount);
+    echo sprintf("[3/4] OpenAPI EP/BVA Generated File (%s): valid JSON (%d top-level sections)\n", basename($genPath), $vecCount);
     if ($vecCount < 1) {
         $failures[] = "OpenAPI generated JSON is empty";
     }

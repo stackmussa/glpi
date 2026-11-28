@@ -6,43 +6,42 @@
 
 ---
 
-## 1. CI Quality Gate Architecture
+## 1. Reviewer Defect Fixed in `.github/workflows/sqe-quality-gate.yml` (Line 55)
 
-The pull-request workflow targets `[sqe-work, main, 12.0/bugfixes]` with zero `continue-on-error` and zero `|| true` bypasses across three jobs:
+Earlier GitHub Actions runs (`#1`–`#4`) failed immediately at workflow parse time with:
+`Invalid workflow file: .github/workflows/sqe-quality-gate.yml#L55 — Unrecognized named-value: 'secrets'. Located at position 1 within expression: secrets.SONAR_TOKEN != '' && secrets.SONAR_HOST_URL != ''`
+
+**Corrections Applied:**
+1. **Removed invalid job-level `secrets` condition (line 55):** GitHub Actions forbids `secrets.*` in job-level `if:`. Moved secret validation into a step inside `sonarqube-quality-gate` using `env: SONAR_TOKEN / SONAR_HOST_URL`.
+2. **No silent SonarQube bypass:** Instead of skipping `sonarqube-quality-gate`, the validation step explicitly fails (`::error::` + `exit 1`) if `SONAR_TOKEN` or `SONAR_HOST_URL` is unconfigured, guaranteeing missing credentials are surfaced loudly rather than producing a false green status.
+3. **Updated PR target branches:** Added `sqe-final` and `sqe-mussa` alongside `[main, 12.0/bugfixes]` (replacing stale `sqe-work`), plus `workflow_dispatch`.
+4. **Fixed CI workspace portability:** Updated `run_custom_mutators.php` to stage its temp workspace dynamically (`sys_get_temp_dir()`) when `/tmp/sqe-mut` is absent (for GitHub Actions `ubuntu-latest`), fixed Infection's `--coverage=results/coverage-xml` relative path in `sqe-quality-gate.yml`, and expanded Infection targets to all covered `Ticket` / `CommonITILObject` methods.
+
+---
+
+## 2. Workflow Architecture (Zero `continue-on-error` / Zero `|| true`)
 
 1. **`unit-whitebox-and-mutation`** (PHP `8.4` + Xdebug):
-   - Runs PHPUnit team white-box suite (`tests/team/phpunit.team.xml`) and outputs `--coverage-clover` (`unit-clover.xml`) + `--coverage-xml` + JUnit XML.
-   - Executes [`scripts/team/mutation/run_custom_mutators.php`](../../scripts/team/mutation/run_custom_mutators.php) and fails (`exit 1`) unless `killed === total` and `total >= 3`.
-   - Runs Infection `0.35.12` on the scoped `Ticket` / `CommonITILObject` business rules with hard exit thresholds **`--min-msi=80 --min-covered-msi=80`**.
+   - Runs PHPUnit team suite (`tests/team/phpunit.team.xml`) with Clover XML, Coverage XML, and JUnit XML.
+   - Executes [`scripts/team/mutation/run_custom_mutators.php`](../../scripts/team/mutation/run_custom_mutators.php) and fails (`exit 1`) unless `killed === total` and `total >= 4`.
+   - Runs Infection `0.35.12` across all `21` covered methods (`--min-msi=80 --min-covered-msi=80`).
 2. **`openapi-generator-check`** (Python `3.13`):
-   - Validates `docs/sqe/openapi_tickets_sqe.yaml` / spec and regenerates EP/BVA test vectors (`scripts/team/generate_api_data/generate_from_openapi.py`).
+   - Validates [`openapi/glpi-tickets-sqe.openapi.yaml`](../../openapi/glpi-tickets-sqe.openapi.yaml) and regenerates EP/BVA vectors into `tests/team/results/ci_generated_api_data.json`.
 3. **`sonarqube-quality-gate`** (`needs: unit-whitebox-and-mutation`):
-   - Runs `SonarSource/sonarqube-scan-action@v4` with `-Dsonar.qualitygate.wait=true` when `SONAR_TOKEN` and `SONAR_HOST_URL` repository secrets are configured.
+   - Downloads `sqe-unit-mutation-reports` artifact (`unit-clover.xml`).
+   - Validates `SONAR_TOKEN` and `SONAR_HOST_URL` explicitly at step level (fails with `::error::` if missing), then executes `SonarSource/sonarqube-scan-action@v4` with `-Dsonar.qualitygate.wait=true`.
 
 ---
 
-## 2. Local Gate Verification (Failing / Blocked vs Passing)
+## 3. Investigation of PR #1 & Commit Authorship Gate Failure
 
-Verified locally inside `glpi-sqe-app` (`php /var/www/glpi/scripts/team/ci/verify_sqe_gate.php`) and YAML-validated via Python `PyYAML`:
-
-- **YAML Syntax Validation:**
-  `python -c "import yaml; y=yaml.safe_load(open('.github/workflows/sqe-quality-gate.yml'))..."` → `YAML VALID jobs: ['unit-whitebox-and-mutation', 'openapi-generator-check', 'sonarqube-quality-gate']`
-- **Test A (Blocked by Upstream Static Analysis Bug — `--max-bugs=0`):**
-  - Observed: `SonarQube bugs 1 > allowed 0` (`src/Glpi/Api/HL/Controller/ITILController.php:2346` `php:S4824`) → **`GATE RESULT: BLOCKED / FAILED` (`exit 1`)**.
-- **Test B (Blocked by Strict Mutation Threshold — `--min-msi=99`):**
-  - Observed: `Infection MSI 98.72% < 99.00% threshold` (1 domain-equivalent `round->ceil` survivor) → **`GATE RESULT: BLOCKED / FAILED` (`exit 1`)**.
-- **Test C (Configured SQE Baseline Policy — `--min-msi=80 --min-custom=3 --max-bugs=1`):**
-  - `[1/4]` Custom AST Mutators: **`3/3 KILLED`**
-  - `[2/4]` Infection Covered MSI: **`98.72%`** (`>= 80.00%`), Mutation Coverage: **`100.00%`**
-  - `[3/4]` OpenAPI EP/BVA Generated File: valid JSON (`3` top-level sections)
-  - `[4/4]` SonarQube Quality Gate: **`OK`** (`Bugs: 1 (max 1) | Vulns: 10 | Code Smells: 0`)
-  - Result: **`GATE RESULT: PASS` (`exit 0`)**.
+Inspection of PR #1 (`zain/review-fixes` → `sqe-mussa` by `Zain-Shykh`, left **Open / NOT merged**) showed two upstream GLPI workflow failures:
+1. **`.github/workflows/commit-authorship.yml` (`Commit authorship gate / Verify commit authorship`):** Upstream GLPI enforces human-only commit authorship/co-authorship on `pull_request_target` using a regex denylist (`@anthropic\.com`, `^claude`, etc.). Commits `e1d1b2d`–`ad1d9ae` on `zain/review-fixes` (and `sqe-zain`) include `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`, causing `commit-authorship.yml` to fail in 4 seconds. Per branch-protection rules, `sqe-zain` and `zain/review-fixes` are preserved untouched without silently rewriting history.
+2. **`.github/workflows/ci.yml` (`Lint on PHP 8.3 / 8.5`):** Failed on `PHP lint`, `JS lint`, and `Misc lint` (`tools:licence_headers_check` missing GPLv3 headers on custom `tests/team/` files). GPLv3 headers have been added to Nisar's team PHP files (`TicketBusinessRulesTest.php`, `bootstrap.php`, `run_custom_mutators.php`, `verify_sqe_gate.php`).
 
 ---
 
-## 3. Recommended GitHub Branch Protection & Remote PR Status
+## 4. Local Gate Verification (`verify_sqe_gate.php`)
 
-- **Branch Protection Rules (to apply on GitHub `stackmussa/glpi`):**
-  1. Lock `sqe-baseline` (no force pushes, no direct commits — must stay at `5b02409c08589067f90f6f1c82c274ab5077b173`).
-  2. Protect `sqe-work` and `main` with **Require a pull request before merging** (`>= 1` approving review) and **Require status checks to pass**: `unit-whitebox-and-mutation`, `openapi-generator-check`.
-- **Remote Push & Live PR Status:** **Pending user approval** (per repository rules, nothing has been pushed to `origin` (`https://github.com/stackmussa/glpi`), so live GitHub-hosted runner execution is deferred until the group pushes `sqe-work` and opens a PR).
+- **YAML Syntax Validation:** `PyYAML` `yaml.safe_load` passes cleanly (`jobs: ['unit-whitebox-and-mutation', 'openapi-generator-check', 'sonarqube-quality-gate']`, `branches: ['sqe-final', 'sqe-mussa', 'main', '12.0/bugfixes']`).
+- **Local Gate Policy Checks:** Enforces `4/4` custom AST mutators killed, Infection Covered MSI `>= 80%`, valid OpenAPI generated vectors, and SonarQube bug/quality-gate bounds (`--max-bugs=0` blocks with `exit 1`; `--min-msi=99` verified against measured MSI).
