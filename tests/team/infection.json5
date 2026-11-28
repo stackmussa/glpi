@@ -1,0 +1,21 @@
+{
+    "$schema": "../../.sqe-tools/infection-schema.json",
+    "source": {
+        "directories": [
+            "../../src"
+        ]
+    },
+    "phpUnit": {
+        "configDir": ".",
+        "customPath": "../../vendor/bin/phpunit"
+    },
+    "timeout": 120,
+    "logs": {
+        "text": "results/infection-report.txt",
+        "json": "results/infection-report.json",
+        "summaryJson": "results/infection-summary.json"
+    },
+    "mutators": {
+        "@default": true
+    }
+}
