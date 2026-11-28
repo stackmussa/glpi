@@ -1,0 +1,183 @@
+{
+  "zapVersion": "2.17.0",
+  "mode": "safe (passive scan only)",
+  "instances": 3099,
+  "byRisk": {
+    "Informational": 419,
+    "Medium": 480,
+    "Low": 2199,
+    "High": 1
+  },
+  "rules": [
+    {
+      "pluginId": "10056",
+      "rule": "X-Debug-Token Information Leak",
+      "risk": "Low",
+      "cwe": "489",
+      "instances": 1282,
+      "exampleMethod": "POST",
+      "exampleUrl": "http://glpi-sqe-app/front/login.php",
+      "exampleEvidence": "X-Debug-Token-Link: http://glpi-sqe-app/_profiler/f0ac3d"
+    },
+    {
+      "pluginId": "10036",
+      "rule": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+      "risk": "Low",
+      "cwe": "497",
+      "instances": 241,
+      "exampleMethod": "GET",
+      "exampleUrl": "http://glpi-sqe-app/index.php/_wdt/styles",
+      "exampleEvidence": "Apache/2.4.71 (Debian)"
+    },
+    {
+      "pluginId": "10031",
+      "rule": "User Controllable HTML Element Attribute (Potential XSS)",
+      "risk": "Informational",
+      "cwe": "20",
+      "instances": 237,
+      "exampleMethod": "GET",
+      "exampleUrl": "http://glpi-sqe-app/ajax/common.tabs.php",
+      "exampleEvidence": ""
+    },
+    {
+      "pluginId": "10021",
+      "rule": "X-Content-Type-Options Header Missing",
+      "risk": "Low",
+      "cwe": "693",
+      "instances": 232,
+      "exampleMethod": "GET",
+      "exampleUrl": "http://glpi-sqe-app/index.php/_wdt/styles",
+      "exampleEvidence": ""
+    },
+    {
+      "pluginId": "10096",
+      "rule": "Timestamp Disclosure - Unix",
+      "risk": "Low",
+      "cwe": "497",
+      "instances": 224,
+      "exampleMethod": "GET",
+      "exampleUrl": "http://glpi-sqe-app/css_compiled/css_core_palettes.min.css",
+      "exampleEvidence": "1607843137"
+    },
+    {
+      "pluginId": "10037",
+      "rule": "Server Leaks Information via \"X-Powered-By\" HTTP Response Header Field(s)",
+      "risk": "Low",
+      "cwe": "497",
+      "instances": 210,
+      "exampleMethod": "GET",
+      "exampleUrl": "http://glpi-sqe-app/index.php/_wdt/styles",
+      "exampleEvidence": "X-Powered-By: PHP/8.4.28"
+    },
+    {
+      "pluginId": "10038",
+      "rule": "Content Security Policy (CSP) Header Not Set",
+      "risk": "Medium",
+      "cwe": "693",
+      "instances": 178,
+      "exampleMethod": "GET",
+      "exampleUrl": "http://glpi-sqe-app/index.php",
+      "exampleEvidence": ""
+    },
+    {
+      "pluginId": "10020",
+      "rule": "Missing Anti-clickjacking Header",
+      "risk": "Medium",
+      "cwe": "1021",
+      "instances": 169,
+      "exampleMethod": "GET",
+      "exampleUrl": "http://glpi-sqe-app/index.php",
+      "exampleEvidence": ""
+    },
+    {
+      "pluginId": "10027",
+      "rule": "Information Disclosure - Suspicious Comments",
+      "risk": "Informational",
+      "cwe": "615",
+      "instances": 143,
+      "exampleMethod": "GET",
+      "exampleUrl": "http://glpi-sqe-app/lib/fuzzy.js",
+      "exampleEvidence": "at your option) any later version.\n *\n * This"
+    },
+    {
+      "pluginId": "10202",
+      "rule": "Absence of Anti-CSRF Tokens",
+      "risk": "Medium",
+      "cwe": "352",
+      "instances": 132,
+      "exampleMethod": "GET",
+      "exampleUrl": "http://glpi-sqe-app/index.php",
+      "exampleEvidence": "<form action=\"/front/login.php\" method=\"post\" data-submit-once>"
+    },
+    {
+      "pluginId": "10109",
+      "rule": "Modern Web Application",
+      "risk": "Informational",
+      "cwe": "-1",
+      "instances": 23,
+      "exampleMethod": "GET",
+      "exampleUrl": "http://glpi-sqe-app/ajax/common.tabs.php",
+      "exampleEvidence": "<a class=\"dropdown-item action-document answer-action\" href=\"#\"\n                                    data-bs-toggle=\"coll"
+    },
+    {
+      "pluginId": "10112",
+      "rule": "Session Management Response Identified",
+      "risk": "Informational",
+      "cwe": "-1",
+      "instances": 12,
+      "exampleMethod": "GET",
+      "exampleUrl": "http://glpi-sqe-app/index.php",
+      "exampleEvidence": "glpi_[cookie-name-redacted]"
+    },
+    {
+      "pluginId": "10054",
+      "rule": "Cookie without SameSite Attribute",
+      "risk": "Low",
+      "cwe": "1275",
+      "instances": 10,
+      "exampleMethod": "GET",
+      "exampleUrl": "http://glpi-sqe-app/index.php",
+      "exampleEvidence": "Set-Cookie: glpi_[cookie-name-redacted]"
+    },
+    {
+      "pluginId": "10111",
+      "rule": "Authentication Request Identified",
+      "risk": "Informational",
+      "cwe": "-1",
+      "instances": 2,
+      "exampleMethod": "POST",
+      "exampleUrl": "http://glpi-sqe-app/front/login.php",
+      "exampleEvidence": "login_password"
+    },
+    {
+      "pluginId": "10024",
+      "rule": "Information Disclosure - Sensitive Information in URL",
+      "risk": "Informational",
+      "cwe": "598",
+      "instances": 2,
+      "exampleMethod": "GET",
+      "exampleUrl": "http://glpi-sqe-app/front/helpdesk.public.php",
+      "exampleEvidence": "create_ticket"
+    },
+    {
+      "pluginId": "90022",
+      "rule": "Application Error Disclosure",
+      "risk": "Medium",
+      "cwe": "550",
+      "instances": 1,
+      "exampleMethod": "GET",
+      "exampleUrl": "http://glpi-sqe-app/front/locale.php",
+      "exampleEvidence": "Unknown table"
+    },
+    {
+      "pluginId": "10003",
+      "rule": "Vulnerable JS Library",
+      "risk": "High",
+      "cwe": "1395",
+      "instances": 1,
+      "exampleMethod": "GET",
+      "exampleUrl": "http://glpi-sqe-app/lib/tinymce.js",
+      "exampleEvidence": "DOMPurify.version = '3.4.12';"
+    }
+  ]
+}

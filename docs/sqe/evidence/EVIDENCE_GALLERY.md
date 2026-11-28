@@ -1,6 +1,6 @@
 # Visual Test Execution Evidence Gallery — GLPI 12.0.2 (Section A)
 
-Every screenshot below was captured directly from the live local GLPI `12.0.2` Docker stack (`http://127.0.0.1:8080`), PHPUnit, Playwright, Lighthouse, `@axe-core/playwright`, OWASP ZAP `2.17.0`, Grafana k6, SonarQube `26.11.0`, Infection `0.35.12`, and the local CI gate verifier. Every capture includes `screenshot_notepad.png` cleanly at the top (`0 px` overlap with test content).
+These images show the **2026-11-26** runs, including the earlier 9-test Playwright suite. The current suite has one test per flow; its evidence is in [rerun-2026-11-28/](./rerun-2026-11-28/). Browser images are captures. Terminal-style images are **rendered from captured or saved text** by script, not terminal screenshots (see the [Screenshot Register](./SCREENSHOT_REGISTER.md)). All have the fixed team banner added above them. Captions marked "Corrected" were changed on 2026-11-28 to match the image.
 
 ---
 
@@ -102,7 +102,7 @@ Every screenshot below was captured directly from the live local GLPI `12.0.2` D
 *Caption (`docs/sqe/evidence/screenshots/playwright/UC-06/UC-06_02_technician-config-denied.png`): Non-admin `sqe_technician` denied global config (`/front/config.form.php`).*
 
 ![UC-06_03_post-logout-login-prompt](./screenshots/playwright/UC-06/UC-06_03_post-logout-login-prompt.png)
-*Caption (`docs/sqe/evidence/screenshots/playwright/UC-06/UC-06_03_post-logout-login-prompt.png`): After `/front/logout.php`, direct visit to `/front/ticket.form.php?id=2` redirects to login prompt.*
+*Caption (`docs/sqe/evidence/screenshots/playwright/UC-06/UC-06_03_post-logout-login-prompt.png`): Corrected — After logout, a direct visit to the ticket shows "Your session has expired" with a "Log in again" link. No login form is visible in the image.*
 
 ---
 
@@ -158,13 +158,13 @@ Every screenshot below was captured directly from the live local GLPI `12.0.2` D
 *Caption (`docs/sqe/evidence/screenshots/unit/TC-UNIT-001/TC-UNIT-001_01_phpunit-execution.png`): `TC-UNIT-001` (`PASS`, `1 test, 5 assertions`) — `BR-01` `computePriority()` matrix & rounding fallback.*
 
 ![TC-UNIT-002_01_phpunit-execution](./screenshots/unit/TC-UNIT-002/TC-UNIT-002_01_phpunit-execution.png)
-*Caption (`docs/sqe/evidence/screenshots/unit/TC-UNIT-002/TC-UNIT-002_01_phpunit-execution.png`): `TC-UNIT-002` (`PASS`, `8 tests, 8 assertions`) — `BR-02` `Ticket::canAssignToMe()` 16-row MCC & MC/DC pairs.*
+*Caption (`docs/sqe/evidence/screenshots/unit/TC-UNIT-002/TC-UNIT-002_01_phpunit-execution.png`): Corrected — `OK (6 tests, 6 assertions)` for the `canAssignToMe()` data sets.*
 
 ![TC-UNIT-003_01_phpunit-execution](./screenshots/unit/TC-UNIT-003/TC-UNIT-003_01_phpunit-execution.png)
-*Caption (`docs/sqe/evidence/screenshots/unit/TC-UNIT-003/TC-UNIT-003_01_phpunit-execution.png`): `TC-UNIT-003` (`PASS`, `2 tests, 14 assertions`) — `BR-03` `isAllowedStatus()` & `getAllowedStatusArray()`.*
+*Caption (`docs/sqe/evidence/screenshots/unit/TC-UNIT-003/TC-UNIT-003_01_phpunit-execution.png`): Corrected — **Not evidence of a pass.** The image shows `No tests executed!` because the filter named tests that do not exist. Corrected result: `OK (1 test, 13 assertions)`.*
 
 ![TC-UNIT-004_01_phpunit-execution](./screenshots/unit/TC-UNIT-004/TC-UNIT-004_01_phpunit-execution.png)
-*Caption (`docs/sqe/evidence/screenshots/unit/TC-UNIT-004/TC-UNIT-004_01_phpunit-execution.png`): `TC-UNIT-004` (`PASS`, `5 tests, 8 assertions`) — `BR-04` closed/deleted & requester update guards.*
+*Caption (`docs/sqe/evidence/screenshots/unit/TC-UNIT-004/TC-UNIT-004_01_phpunit-execution.png`): Corrected — **Not evidence of a pass.** The image shows `No tests executed!` because the filter named tests that do not exist. Corrected result: `OK (8 tests, 11 assertions)`.*
 
 ![TC-UNIT-004_02_full-suite-coverage](./screenshots/unit/TC-UNIT-004/TC-UNIT-004_02_full-suite-coverage.png)
 *Caption (`docs/sqe/evidence/screenshots/unit/TC-UNIT-004/TC-UNIT-004_02_full-suite-coverage.png`): Full suite `OK (16 tests, 35 assertions)` + Xdebug coverage (`0.51%` overall class lines; `100%` of the 6 isolated pure BR methods).*
@@ -207,7 +207,7 @@ Every screenshot below was captured directly from the live local GLPI `12.0.2` D
 *Caption (`docs/sqe/evidence/screenshots/security/TC-SEC-001/TC-SEC-001_02_zap-high-medium-alerts.png`): `TC-SEC-001` — ZAP High/Medium alert list (`DOMPurify 3.4.12`, `Anti-CSRF`, `CSP`, `X-Frame-Options`).*
 
 ![TC-SEC-002_01_dependency-audits](./screenshots/security/TC-SEC-002/TC-SEC-002_01_dependency-audits.png)
-*Caption (`docs/sqe/evidence/screenshots/security/TC-SEC-002/TC-SEC-002_01_dependency-audits.png`): `TC-SEC-002` (`PASS`) — `composer audit --locked` (`10` `twig` CVEs) & `npm audit` (`13` moderate dev advisories).*
+*Caption (`docs/sqe/evidence/screenshots/security/TC-SEC-002/TC-SEC-002_01_dependency-audits.png`): Corrected — `composer audit --locked` reports `25` advisories in `9` packages (only the first is visible) and `npm audit` reports `13` moderate development advisories.*
 
 ![TC-PERF-001_01_k6-1vu-runs](./screenshots/performance/TC-PERF-001/TC-PERF-001_01_k6-1vu-runs.png)
 *Caption (`docs/sqe/evidence/screenshots/performance/TC-PERF-001/TC-PERF-001_01_k6-1vu-runs.png`): `TC-PERF-001` (`FAIL` on latency) — k6 `1 VU × 2` runs (`0.00%` fail PASS; `p95 = 8511.96` / `8647.65 ms` > `1000 ms` -> `DEF-PERF-01`).*
@@ -216,7 +216,7 @@ Every screenshot below was captured directly from the live local GLPI `12.0.2` D
 *Caption (`docs/sqe/evidence/screenshots/performance/TC-PERF-002/TC-PERF-002_01_k6-5vu-runs.png`): `TC-PERF-002` (`FAIL` on latency) — k6 `5 VUs × 2` runs (`0.00%` fail PASS; `p95 = 8389.61` / `8353.87 ms` > `1000 ms` -> `DEF-PERF-01`).*
 
 ![TC-REC-001_01_recovery-no-duplicate](./screenshots/recovery/TC-REC-001/TC-REC-001_01_recovery-no-duplicate.png)
-*Caption (`docs/sqe/evidence/screenshots/recovery/TC-REC-001/TC-REC-001_01_recovery-no-duplicate.png`): `TC-REC-001` (`PASS`, `57.792s`) — Simulated `503` dependency outage preserves `status=1`; retry updates to `status=2` with `0` duplicates.*
+*Caption (`docs/sqe/evidence/screenshots/recovery/TC-REC-001/TC-REC-001_01_recovery-no-duplicate.png`): Corrected — **Superseded.** The test shown changed status only and did not count tickets; the "0 duplicates" lines were appended by the capture script.*
 
 ---
 

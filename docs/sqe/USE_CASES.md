@@ -1,110 +1,168 @@
-# Use Cases — GLPI 12.0.2 Assistance / Tickets (`6` Use Cases × `3` Members, P07)
+# Use Cases — GLPI 12.0.2 Assistance / Tickets (6 use cases, 30 flows)
 
-**Automated Suite:** [ticket-workflows.spec.mjs](../../tests/team/e2e/ticket-workflows.spec.mjs)  
-**Config:** [playwright.team.config.mjs](../../tests/team/e2e/playwright.team.config.mjs)  
-**Scope:** Two Use Cases per team member (`Nisar Ahmad — 24I-3131`, `Mussa Raza — 24I-3022`, `Muhammad Zain — 24I-3126`), each containing a Main Flow, ≥ 2 Alternative Flows, and ≥ 2 Exception Flows.
+**Automated suite:** [ticket-workflows.spec.mjs](../../tests/team/e2e/ticket-workflows.spec.mjs) with [helpers.mjs](../../tests/team/e2e/helpers.mjs)
+**Config:** [playwright.team.config.mjs](../../tests/team/e2e/playwright.team.config.mjs)
 
----
+Each flow below has exactly one Playwright test whose title starts with the same flow ID. Each test creates its own tickets (UC-03 Alt-1 uses the seeded ticket), so any single test can be rerun alone:
 
-## Summary Allocation Table
+```bash
+npx playwright test -c tests/team/e2e/playwright.team.config.mjs -g "UC-05 Exc-1"
+```
 
-| UC ID | Title | Owner | Workflow | Requirements | Alt Flows | Exc Flows |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| **UC-01** | Self-Service Ticket Creation & Validation | Nisar Ahmad (`24I-3131`) | WF-1 | `FR-01`, `FR-04` | 2 (`Alt-1`, `Alt-2`) | 2 (`Exc-1`, `Exc-2`) |
-| **UC-02** | Ticket Urgency/Priority Creation & Self-Service Read-Back | Nisar Ahmad (`24I-3131`) | WF-1 | `FR-02`, `FR-03`, `FR-04` | 2 (`Alt-1`, `Alt-2`) | 2 (`Exc-1`, `Exc-2`) |
-| **UC-03** | Technician Ticket Search, Triage & Status Assignment | Mussa Raza (`24I-3022`) | WF-2 | `FR-05`, `FR-06` | 2 (`Alt-1`, `Alt-2`) | 2 (`Exc-1`, `Exc-2`) |
-| **UC-04** | Technician Urgency Adjustment & Multi-State Lifecycle Update | Mussa Raza (`24I-3022`) | WF-2 | `FR-07`, `FR-08` | 2 (`Alt-1`, `Alt-2`) | 2 (`Exc-1`, `Exc-2`) |
-| **UC-05** | Cross-Workflow Shared Record Handover & Role Verification | Muhammad Zain (`24I-3126`) | WF-1 → WF-2 | `FR-01`, `FR-05`, `FR-07` | 2 (`Alt-1`, `Alt-2`) | 2 (`Exc-1`, `Exc-2`) |
-| **UC-06** | Ticket Access Filtering, Session Logout & Boundary Enforcement | Muhammad Zain (`24I-3126`) | WF-1 / WF-2 | `FR-04`, `FR-08` | 2 (`Alt-1`, `Alt-2`) | 2 (`Exc-1`, `Exc-2`) |
+"Persisted" means the test reads the ticket back through `GET /api.php/v2.1/Assistance/Ticket/{id}`, separately from the page it just used.
 
----
+## Allocation
 
-## UC-01: Self-Service Ticket Creation & Validation (`FR-01`, `FR-04`)
-- **Owner:** Nisar Ahmad (`24I-3131`)
-- **Actor:** `sqe_selfservice` (`Self-Service`, `id=1`)
-- **Preconditions:** Synthetic user `sqe_selfservice` is seeded and authenticated on `http://127.0.0.1:8080`.
-- **Postconditions:** Ticket row persisted in `glpi_tickets` with `status = 1` (`New` / `INCOMING`) and visible confirmation displayed.
-- **Main Flow:** Open `/Form/Render/1`, fill title (`answers_6`), click `Submit`, verify confirmation and ticket link.
-- **Alt-1 (Keyboard Navigation & Submission):** Tab from `answers_6` to form controls and press `Enter` on `Submit` to create ticket without mouse clicks.
-- **Alt-2 (Custom Urgency Selection):** Select Urgency `High (4)` (`answers_1`) on `/Form/Render/1` and submit; verify ticket created.
-- **Exc-1 (Empty Input → Error → Correction → Success):** Submit empty form on `/Form/Render/1` (stays on `/Form/Render/1` without submission), then fill valid title and re-submit to succeed.
-- **Exc-2 (Unauthenticated Creation Blocked):** Navigate to `/front/helpdesk.public.php?create_ticket=1` with no session → redirected/prompted to log in.
+| UC | Title | Owner | Workflow | Requirements |
+| :--- | :--- | :--- | :---: | :--- |
+| UC-01 | Self-Service ticket creation and validation | Nisar Ahmad (`24I-3131`) | WF-1 | FR-01 |
+| UC-02 | Urgency, priority and Self-Service read-back | Nisar Ahmad (`24I-3131`) | WF-1 | FR-02, FR-04, FR-08 |
+| UC-03 | Technician search, triage and status change | Mussa Raza (`24I-3022`) | WF-2 | FR-05, FR-07 |
+| UC-04 | Technician urgency and lifecycle update | Mussa Raza (`24I-3022`) | WF-2 | FR-07 |
+| UC-05 | Cross-workflow handover | Muhammad Zain (`24I-3126`) | WF-1 to WF-2 | FR-01, FR-04, FR-05, FR-07 |
+| UC-06 | Access filtering, logout and boundaries | Muhammad Zain (`24I-3126`) | WF-1 / WF-2 | FR-04, FR-05, FR-08 |
+
+**Not covered by any use case: FR-06 (assign a technician).** On the stock GLPI `12.0.2` Technician profile the assignee field on the ticket form is disabled (the profile has `OWN` but not `ASSIGN`), so no flow here performs an assignment. See [TRACEABILITY.md](./TRACEABILITY.md).
 
 ---
 
-## UC-02: Ticket Urgency/Priority Creation & Self-Service Read-Back (`FR-02`, `FR-03`, `FR-04`)
-- **Owner:** Nisar Ahmad (`24I-3131`)
-- **Actor:** `sqe_selfservice` (`Self-Service`, `id=1`)
-- **Preconditions:** Synthetic user `sqe_selfservice` is logged in; form `/Form/Render/1` is published.
-- **Postconditions:** Created ticket displays selected urgency and auto-computed priority without privilege escalation; unauthorized admin endpoints remain blocked.
-- **Main Flow:** Submit ticket via `/Form/Render/1` with `urgency = 5` (`Very High`), follow confirmation link to `/front/ticket.form.php?id=<id>` (or Helpdesk ticket view), verify created title is displayed.
-- **Alt-1 (Minimal Urgency `1` Boundary):** Create ticket with `urgency = 1` (`Very Low`) and verify successful creation.
-- **Alt-2 (Helpdesk Home Navigation):** Return to `/Helpdesk` / `/front/helpdesk.public.php` and verify Helpdesk portal loads for Self-Service.
-- **Exc-1 (Self-Service Denied Global Configuration):** Attempt to visit `/front/config.form.php` → GLPI displays permission denied message.
-- **Exc-2 (Self-Service Denied Central Ticket Management List):** Navigate to `/front/ticket.php` or check admin/status controls → Self-Service cannot access technician status transitions (`DEF-API-02` / `BR-03`).
+## UC-01: Self-Service ticket creation and validation
+
+- **Actor:** `sqe_selfservice` (Self-Service profile)
+- **Preconditions:** Seed script has run; form `/Form/Render/1` is published.
+- **Success postcondition:** One new ticket exists with the entered title and status `1` (New).
+- **Failure guarantee:** A rejected or unauthenticated attempt creates no ticket.
+
+**Main flow**
+1. Actor logs in.
+2. Actor opens `/Form/Render/1`.
+3. Actor enters a title and the mandatory description.
+4. Actor selects Submit.
+5. System opens the new ticket and shows its title.
+
+| Flow | Branches at | Steps | Expected result and checked postcondition |
+| :--- | :--- | :--- | :--- |
+| UC-01 Main | — | Steps 1–5 | Title shown; persisted title matches, status `1` |
+| UC-01 Alt-1 (keyboard) | Step 3 | With focus on Title, type; Tab to Description and type; Tab to editor Help, file chooser, then Submit; press Enter | Focus moves in that order; ticket persisted with the typed title and description |
+| UC-01 Alt-2 (urgency) | Step 3 | Also select urgency High (`4`) | Persisted urgency `4`, status `1` |
+| UC-01 Exc-1 (invalid input) | Step 4 | Submit with the description empty; read the error; enter the description; submit again | "This field is mandatory" shown, page stays on the form, no ticket persisted; after correction exactly one ticket persisted |
+| UC-01 Exc-2 (no session) | Step 1 | Without logging in, open `/front/helpdesk.public.php?create_ticket=1` | "Your session has expired" and "Log in again" shown; no form field present |
+
+## UC-02: Urgency, priority and Self-Service read-back
+
+- **Actor:** `sqe_selfservice`
+- **Preconditions:** Actor can log in; form `/Form/Render/1` is published; default GLPI priority matrix.
+- **Success postcondition:** The ticket keeps the selected urgency and the computed priority.
+- **Failure guarantee:** A denied request changes no ticket or setting.
+
+**Main flow**
+1. Actor logs in and opens `/Form/Render/1`.
+2. Actor enters title and description and selects urgency Very high (`5`).
+3. Actor submits.
+4. Actor reopens the ticket by its ID and sees the title.
+
+| Flow | Branches at | Steps | Expected result and checked postcondition |
+| :--- | :--- | :--- | :--- |
+| UC-02 Main | — | Steps 1–4 | Title shown; persisted urgency `5`, priority `4`, status `1` |
+| UC-02 Alt-1 (minimum) | Step 2 | Select urgency Very low (`1`) | Persisted urgency `1`, priority `2`, status `1` |
+| UC-02 Alt-2 (home) | After step 1 | Open `/Helpdesk` | HTTP 200 and "How can we help you?" shown |
+| UC-02 Exc-1 (configuration) | After step 1 | Open `/front/config.form.php` | HTTP 403 and permission message |
+| UC-02 Exc-2 (no controls) | Step 4 | Open own ticket and look for status, priority and Save controls | None present; ticket read before and after is identical |
+
+Self-Service **can** open `/front/ticket.php`; it lists that user's tickets (see UC-06 Alt-2).
+
+## UC-03: Technician search, triage and status change
+
+- **Actor:** `sqe_technician` (Technician profile)
+- **Preconditions:** A synthetic ticket with status `1` exists; seed script has run.
+- **Success postcondition:** The ticket status is `2` (Processing, assigned) after reload.
+- **Failure guarantee:** A refused or missing-ID request changes nothing.
+
+**Main flow**
+1. Actor logs in.
+2. Actor opens the ticket.
+3. Actor selects status Processing (assigned) and saves.
+4. System shows "Item successfully updated".
+5. Actor reloads; the status is still `2`.
+
+| Flow | Branches at | Steps | Expected result and checked postcondition |
+| :--- | :--- | :--- | :--- |
+| UC-03 Main | — | Steps 1–5 | Confirmation shown; form and persisted status `2` |
+| UC-03 Alt-1 (direct ID) | Step 2 | Open the seeded ticket by ID (ID looked up by title) | HTTP 200; seeded title shown and matches the persisted title |
+| UC-03 Alt-2 (list) | Step 2 | Open `/front/ticket.php` | A ticket just created by Self-Service is listed |
+| UC-03 Exc-1 (missing ID) | Step 2 | Open ID `999999` | HTTP 404, "The requested item has not been found." |
+| UC-03 Exc-2 (configuration) | After step 1 | Open `/front/config.form.php` | HTTP 403 |
+
+## UC-04: Technician urgency and lifecycle update
+
+- **Actor:** `sqe_technician`
+- **Preconditions:** A new synthetic ticket (status `1`, urgency `3`) exists.
+- **Success postcondition:** The chosen urgency and status persist after reload.
+- **Failure guarantee:** An update without a valid session or target changes nothing.
+
+**Main flow**
+1. Actor logs in and opens the ticket.
+2. Actor selects urgency High (`4`) and status Processing (assigned) (`2`).
+3. Actor saves and sees "Item successfully updated".
+4. Actor reloads and sees both values.
+
+| Flow | Branches at | Steps | Expected result and checked postcondition |
+| :--- | :--- | :--- | :--- |
+| UC-04 Main | — | Steps 1–4 | Form and persisted urgency `4`, status `2` |
+| UC-04 Alt-1 (pending) | Step 2 | Set status Pending (`4`), save, verify; set `2`, save, verify | Each state persisted in turn |
+| UC-04 Alt-2 (urgency) | Step 2 | Set urgency `4`, save; set `3`, save | Persisted `4`, then `3` |
+| UC-04 Exc-1 (session lost) | Step 3 | Select status `4`, clear cookies, then Save | No confirmation; ticket unchanged; reopening it asks for a new login |
+| UC-04 Exc-2 (missing ID) | Step 1 | Open ID `999999` | HTTP 404 and no Save button |
+
+`id=0` is not an error case: GLPI returns HTTP 200 with a new-ticket form.
+
+## UC-05: Cross-workflow handover
+
+- **Actors:** `sqe_selfservice`, then `sqe_technician`
+- **Preconditions:** Both synthetic users exist; form `/Form/Render/1` is published.
+- **Success postcondition:** The ticket created in WF-1 is the same record processed in WF-2.
+- **Failure guarantee:** Ending a session leaves the ticket unchanged and protected.
+
+**Main flow**
+1. Self-Service logs in, creates a uniquely titled ticket and logs out.
+2. Technician logs in and opens `/front/ticket.php`.
+3. Technician selects the ticket by its title.
+4. System opens the ticket with the same ID that Self-Service received.
+5. Technician sets status Processing (assigned) and saves.
+6. Technician reloads and sees status `2`.
+
+| Flow | Branches at | Steps | Expected result and checked postcondition |
+| :--- | :--- | :--- | :--- |
+| UC-05 Main | — | Steps 1–6 | Same ID; persisted title unchanged, status `2` |
+| UC-05 Alt-1 (direct ID) | Step 2 | Open the ticket by the ID from step 1, then save status `2` | Title shown; persisted status `2` |
+| UC-05 Alt-2 (read-back) | After step 5 | Technician logs out; Self-Service logs in, opens Helpdesk and the ticket | Both HTTP 200; ticket shows "Processing (assigned)"; persisted status `2` |
+| UC-05 Exc-1 (isolation) | After step 1 | After logout, open `/front/ticket.php` | Login required; persisted status still `1` |
+| UC-05 Exc-2 (admin surface) | After either login | Each role opens `/front/config.form.php` | HTTP 403 for both roles |
+
+## UC-06: Access filtering, logout and boundaries
+
+- **Actors:** `sqe_technician`, `sqe_selfservice`
+- **Preconditions:** Both users exist.
+- **Success postcondition:** Logout ends access, and each role sees only what it may see.
+- **Failure guarantee:** A refused request reveals no ticket content.
+
+**Main flow**
+1. Technician logs in and opens `/front/ticket.php`.
+2. System lists a synthetic ticket.
+3. Technician logs out; system shows the login form.
+4. Technician opens `/front/ticket.php` again.
+5. System requires a new login and does not list the ticket.
+
+| Flow | Branches at | Steps | Expected result and checked postcondition |
+| :--- | :--- | :--- | :--- |
+| UC-06 Main | — | Steps 1–5 | As above |
+| UC-06 Alt-1 (Self-Service logout) | Step 1 | Self-Service logs in, logs out, opens `/Helpdesk` and the form | Neither page content shown; Helpdesk asks for a new login |
+| UC-06 Alt-2 (list filtering) | Step 2 | Self-Service opens its list while a Technician-only ticket exists | Own ticket listed; the other ticket is not |
+| UC-06 Exc-1 (foreign ticket) | Step 2 | Self-Service opens another user's ticket by ID | HTTP 403; its title is not shown |
+| UC-06 Exc-2 (missing ID) | Step 2 | Technician opens ID `999999`, then configuration | HTTP 404 with not-found message; configuration HTTP 403 |
 
 ---
 
-## UC-03: Technician Ticket Search, Triage & Status Assignment (`FR-05`, `FR-06`)
-- **Owner:** Mussa Raza (`24I-3022`)
-- **Actor:** `sqe_technician` (`Technician`, `id=6`)
-- **Preconditions:** Synthetic ticket (`[SQE-SEED]` or from `UC-01`) exists in `glpi_tickets`.
-- **Postconditions:** Shared ticket status changes from `New (1)` to `Processing (assigned) (2)` and persists across page reload.
-- **Main Flow:** Log in as `sqe_technician`, open `/front/ticket.php`, open target `/front/ticket.form.php?id=<id>`, change `select[name="status"]` to `2` (`Processing (assigned)`), save, reload page and assert `status == 2`.
-- **Alt-1 (Direct Form Navigation by ID):** Navigate directly to `/front/ticket.form.php?id=2` (`seed_ticket_id`) and verify seeded ticket loads.
-- **Alt-2 (Central List Presence Check):** Open `/front/ticket.php` and verify `[SQE-TEST]` / `[SQE-SEED]` rows are listed.
-- **Exc-1 (Non-Existent Ticket ID):** Open `/front/ticket.form.php?id=999999` → item not found / permission error displayed.
-- **Exc-2 (Unauthorized Deletion / Invalid Action Check):** Confirm non-admin `sqe_technician` is denied `/front/config.form.php` (`don't have permission`).
+## Role access decisions
 
----
-
-## UC-04: Technician Urgency Adjustment & Multi-State Lifecycle Update (`FR-07`, `FR-08`)
-- **Owner:** Mussa Raza (`24I-3022`)
-- **Actor:** `sqe_technician` (`Technician`, `id=6`)
-- **Preconditions:** Shared ticket exists on `/front/ticket.form.php?id=<id>`.
-- **Postconditions:** Updated urgency (`4` or `3`) and lifecycle status (`4` Waiting / `5` Solved) persist in database and reload cleanly.
-- **Main Flow:** Open `/front/ticket.form.php?id=<id>`, change `select[name="urgency"]` to `4` (`High`) and `select[name="status"]` to `2` (`Processing (assigned)`), save (`button[name="update"]`), reload and assert persisted values.
-- **Alt-1 (Transition to Pending/Waiting `4`):** Update ticket status to `4` (`Pending`), save, reload and verify `status == 4`, then restore to `2`.
-- **Alt-2 (Transition Urgency Back to Nominal `3`):** Update urgency to `3` (`Medium`), save, and confirm reload persistence.
-- **Exc-1 (Unauthenticated Ticket Mutation Blocked):** Clear cookies and navigate to `/front/ticket.form.php?id=2` → redirected/prompted to authenticate.
-- **Exc-2 (Non-Existent Entity ID Redirect/Error):** Navigate to `/front/ticket.form.php?id=0` or invalid numeric ID `999999` → error / clean denial without crash.
-
----
-
-## UC-05: Cross-Workflow Shared Record Handover & Role Verification (`FR-01`, `FR-05`, `FR-07`)
-- **Owner:** Muhammad Zain (`24I-3126`)
-- **Actors:** `sqe_selfservice` (`id=1`) → `sqe_technician` (`id=6`) → `sqe_selfservice`
-- **Preconditions:** Both synthetic users exist and `/Form/Render/1` is accessible.
-- **Postconditions:** Exact ticket created by `sqe_selfservice` is discovered, opened, and processed by `sqe_technician` across independent browser sessions, proving shared DB state propagation.
-- **Main Flow:**
-  1. `sqe_selfservice` creates a unique ticket `[SQE-TEST] Handover <ts>` via `/Form/Render/1` and logs out.
-  2. `sqe_technician` logs in, verifies `[SQE-TEST]` ticket is visible in `/front/ticket.php`, opens `/front/ticket.form.php?id=<id>`, and updates status to `2` (`Processing (assigned)`).
-- **Alt-1 (Extracted Ticket ID Direct Open):** Parse `id=<num>` from Self-Service submission confirmation and open `/front/ticket.form.php?id=<num>` directly as Technician.
-- **Alt-2 (Helpdesk Read-Back Check):** Confirm Self-Service session retains access to `/Helpdesk` after Technician modification.
-- **Exc-1 (Session Isolation After Logout):** Call `/front/logout.php` after Workflow 1 and verify protected `/front/ticket.php` cannot be accessed before Technician re-login.
-- **Exc-2 (Admin Surface Blocked for Both Workflow Roles):** Verify neither `sqe_selfservice` nor `sqe_technician` can access `/front/config.form.php`.
-
----
-
-## UC-06: Ticket Access Filtering, Session Logout & Boundary Enforcement (`FR-04`, `FR-08`)
-- **Owner:** Muhammad Zain (`24I-3126`)
-- **Actors:** `sqe_technician` (`id=6`), `sqe_selfservice` (`id=1`)
-- **Preconditions:** Synthetic `[SQE-SEED]` and `[SQE-TEST]` tickets exist in `glpi_tickets`.
-- **Postconditions:** Session terminates cleanly on logout and role/ID boundaries prevent unauthorized inspection or silent failure.
-- **Main Flow:** Log in as `sqe_technician`, open `/front/ticket.php`, verify seeded ticket record loads, navigate to `/front/logout.php`, then verify navigating back to `/front/ticket.php` prompts login.
-- **Alt-1 (Self-Service Logout & Re-Protection):** Log in as `sqe_selfservice`, logout via `/front/logout.php`, and verify `/Form/Render/1` or `/Helpdesk` prompts login.
-- **Alt-2 (Seed Ticket Verification by Direct ID):** Verify `/front/ticket.form.php?id=2` displays seeded ticket controls when authenticated as `sqe_technician`.
-- **Exc-1 (Missing ID `999999` Access):** Technician requests `/front/ticket.form.php?id=999999` → rejected with item-not-found / error notice.
-- **Exc-2 (Privilege Boundary — Self-Service `/front/config.form.php`):** Self-Service requests privileged setup route → denied cleanly.
-
----
-
-## Role-Based Access Matrix Verified in Playwright (`>= 4` Decisions)
-
-| # | Role | Action / Route | Expected |
-| :---: | :--- | :--- | :--- |
-| 1 | `Self-Service` | `GET /Form/Render/1` & `/front/helpdesk.public.php?create_ticket=1` | **Allowed** (Create-ticket form renders) |
-| 2 | `Self-Service` | `GET /front/config.form.php` (Admin / Restricted setup) | **Denied** (`don't have permission`) |
-| 3 | `Technician` | `GET /front/ticket.php` | **Allowed** (Central ticket list renders) |
-| 4 | `Technician` | `POST /front/ticket.form.php` (Update status `1 -> 2` / `4`) | **Allowed** (Status updated & persisted) |
-| 5 | `Unauthenticated` | `GET /front/helpdesk.public.php?create_ticket=1` & `/front/ticket.php` | **Denied** (Login prompt / redirect) |
+The security assessment records these with observed results in a separate spec: [access-matrix.spec.mjs](../../tests/team/e2e/access-matrix.spec.mjs). See [SECURITY_ASSESSMENT.md](./SECURITY_ASSESSMENT.md).

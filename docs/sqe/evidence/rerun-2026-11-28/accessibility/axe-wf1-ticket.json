@@ -1,0 +1,164 @@
+{
+  "url": "http://127.0.0.1:8080/front/ticket.form.php?id=1",
+  "useCases": "UC-02, UC-05, UC-06",
+  "violations": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "tags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT",
+        "RGAAv4",
+        "RGAA-3.2.1"
+      ],
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=playwright",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "fgColor": "#606f91",
+                "bgColor": "#bad65c",
+                "contrastRatio": 3.07,
+                "fontSize": "12.0pt (16px)",
+                "fontWeight": "normal",
+                "messageKey": null,
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [
+                {
+                  "html": "<span class=\"avatar  rounded \" style=\" background-color: #bad65c; aspect-ratio: 1;\">\n                  SS\n         </span>",
+                  "target": [
+                    ".ms-md-4 > .btn-group > .order-md-last.user-menu.navbar-nav > .dropdown.nav-item > .lh-1.text-reset.p-1 > .avatar.rounded"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "Element has insufficient color contrast of 3.07 (foreground color: #606f91, background color: #bad65c, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<span class=\"avatar  rounded \" style=\" background-color: #bad65c; aspect-ratio: 1;\">\n                  SS\n         </span>",
+          "target": [
+            ".ms-md-4 > .btn-group > .order-md-last.user-menu.navbar-nav > .dropdown.nav-item > .lh-1.text-reset.p-1 > .avatar.rounded"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.07 (foreground color: #606f91, background color: #bad65c, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "fgColor": "#606f91",
+                "bgColor": "#bad65c",
+                "contrastRatio": 3.07,
+                "fontSize": "10.5pt (14px)",
+                "fontWeight": "normal",
+                "messageKey": null,
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [
+                {
+                  "html": "<span class=\"avatar avatar-md rounded \" style=\" background-color: #bad65c; aspect-ratio: 1;\">\n                  SS\n         </span>",
+                  "target": [
+                    ".mb-3 > .row > .col-auto.flex-column.d-flex > .align-items-center.d-flex[href=\"/front/user.form.php?id=7\"] > .avatar-md.avatar.rounded"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "Element has insufficient color contrast of 3.07 (foreground color: #606f91, background color: #bad65c, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<span class=\"avatar avatar-md rounded \" style=\" background-color: #bad65c; aspect-ratio: 1;\">\n                  SS\n         </span>",
+          "target": [
+            ".mb-3 > .row > .col-auto.flex-column.d-flex > .align-items-center.d-flex[href=\"/front/user.form.php?id=7\"] > .avatar-md.avatar.rounded"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.07 (foreground color: #606f91, background color: #bad65c, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "fgColor": "#d63939",
+                "bgColor": "#f5f5f5",
+                "contrastRatio": 4.27,
+                "fontSize": "10.5pt (14px)",
+                "fontWeight": "normal",
+                "messageKey": null,
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [
+                {
+                  "html": "<div class=\"buttons-bar d-flex py-2\">",
+                  "target": [
+                    ".buttons-bar"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "Element has insufficient color contrast of 4.27 (foreground color: #d63939, background color: #f5f5f5, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<span>Cancel ticket</span>",
+          "target": [
+            ".btn-ghost-danger > span"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.27 (foreground color: #d63939, background color: #f5f5f5, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "fgColor": "#ffffff",
+                "bgColor": "#059669",
+                "contrastRatio": 3.76,
+                "fontSize": "9.8pt (13px)",
+                "fontWeight": "normal",
+                "messageKey": null,
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [
+                {
+                  "html": "<span class=\"sf-toolbar-status sf-toolbar-status-green\">200</span>",
+                  "target": [
+                    ".sf-toolbar-icon > .sf-toolbar-status-green.sf-toolbar-status"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "Element has insufficient color contrast of 3.76 (foreground color: #ffffff, background color: #059669, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<span class=\"sf-toolbar-status sf-toolbar-status-green\">200</span>",
+          "target": [
+            ".sf-toolbar-icon > .sf-toolbar-status-green.sf-toolbar-status"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.76 (foreground color: #ffffff, background color: #059669, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+        }
+      ]
+    }
+  ],
+  "passes": 39
+}

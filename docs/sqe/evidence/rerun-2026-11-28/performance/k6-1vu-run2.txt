@@ -1,0 +1,218 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: /scripts/ticket_create_load.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 1m30s max duration (incl. graceful stop):
+              * steady_load: 1 looping VUs for 1m0s (gracefulStop: 30s)
+
+
+running (0m01.0s), 1/1 VUs, 2 complete and 0 interrupted iterations
+steady_load   [   2% ] 1 VUs  0m01.0s/1m0s
+
+running (0m02.0s), 1/1 VUs, 5 complete and 0 interrupted iterations
+steady_load   [   3% ] 1 VUs  0m02.0s/1m0s
+
+running (0m03.0s), 1/1 VUs, 9 complete and 0 interrupted iterations
+steady_load   [   5% ] 1 VUs  0m03.0s/1m0s
+
+running (0m04.0s), 1/1 VUs, 12 complete and 0 interrupted iterations
+steady_load   [   7% ] 1 VUs  0m04.0s/1m0s
+
+running (0m05.0s), 1/1 VUs, 15 complete and 0 interrupted iterations
+steady_load   [   8% ] 1 VUs  0m05.0s/1m0s
+
+running (0m06.0s), 1/1 VUs, 18 complete and 0 interrupted iterations
+steady_load   [  10% ] 1 VUs  0m06.0s/1m0s
+
+running (0m07.0s), 1/1 VUs, 21 complete and 0 interrupted iterations
+steady_load   [  12% ] 1 VUs  0m07.0s/1m0s
+
+running (0m08.0s), 1/1 VUs, 24 complete and 0 interrupted iterations
+steady_load   [  13% ] 1 VUs  0m08.0s/1m0s
+
+running (0m09.0s), 1/1 VUs, 28 complete and 0 interrupted iterations
+steady_load   [  15% ] 1 VUs  0m09.0s/1m0s
+
+running (0m10.0s), 1/1 VUs, 31 complete and 0 interrupted iterations
+steady_load   [  17% ] 1 VUs  0m10.0s/1m0s
+
+running (0m11.0s), 1/1 VUs, 34 complete and 0 interrupted iterations
+steady_load   [  18% ] 1 VUs  0m11.0s/1m0s
+
+running (0m12.0s), 1/1 VUs, 37 complete and 0 interrupted iterations
+steady_load   [  20% ] 1 VUs  0m12.0s/1m0s
+
+running (0m13.0s), 1/1 VUs, 40 complete and 0 interrupted iterations
+steady_load   [  22% ] 1 VUs  0m13.0s/1m0s
+
+running (0m14.0s), 1/1 VUs, 43 complete and 0 interrupted iterations
+steady_load   [  23% ] 1 VUs  0m14.0s/1m0s
+
+running (0m15.0s), 1/1 VUs, 46 complete and 0 interrupted iterations
+steady_load   [  25% ] 1 VUs  0m15.0s/1m0s
+
+running (0m16.0s), 1/1 VUs, 49 complete and 0 interrupted iterations
+steady_load   [  27% ] 1 VUs  0m16.0s/1m0s
+
+running (0m17.0s), 1/1 VUs, 52 complete and 0 interrupted iterations
+steady_load   [  28% ] 1 VUs  0m17.0s/1m0s
+
+running (0m18.0s), 1/1 VUs, 55 complete and 0 interrupted iterations
+steady_load   [  30% ] 1 VUs  0m18.0s/1m0s
+
+running (0m19.0s), 1/1 VUs, 57 complete and 0 interrupted iterations
+steady_load   [  32% ] 1 VUs  0m19.0s/1m0s
+
+running (0m20.0s), 1/1 VUs, 60 complete and 0 interrupted iterations
+steady_load   [  33% ] 1 VUs  0m20.0s/1m0s
+
+running (0m21.0s), 1/1 VUs, 62 complete and 0 interrupted iterations
+steady_load   [  35% ] 1 VUs  0m21.0s/1m0s
+
+running (0m22.0s), 1/1 VUs, 64 complete and 0 interrupted iterations
+steady_load   [  37% ] 1 VUs  0m22.0s/1m0s
+
+running (0m23.0s), 1/1 VUs, 68 complete and 0 interrupted iterations
+steady_load   [  38% ] 1 VUs  0m23.0s/1m0s
+
+running (0m24.0s), 1/1 VUs, 70 complete and 0 interrupted iterations
+steady_load   [  40% ] 1 VUs  0m24.0s/1m0s
+
+running (0m25.0s), 1/1 VUs, 74 complete and 0 interrupted iterations
+steady_load   [  42% ] 1 VUs  0m25.0s/1m0s
+
+running (0m26.0s), 1/1 VUs, 77 complete and 0 interrupted iterations
+steady_load   [  43% ] 1 VUs  0m26.0s/1m0s
+
+running (0m27.0s), 1/1 VUs, 80 complete and 0 interrupted iterations
+steady_load   [  45% ] 1 VUs  0m27.0s/1m0s
+
+running (0m28.0s), 1/1 VUs, 82 complete and 0 interrupted iterations
+steady_load   [  47% ] 1 VUs  0m28.0s/1m0s
+
+running (0m29.0s), 1/1 VUs, 86 complete and 0 interrupted iterations
+steady_load   [  48% ] 1 VUs  0m29.0s/1m0s
+
+running (0m30.0s), 1/1 VUs, 88 complete and 0 interrupted iterations
+steady_load   [  50% ] 1 VUs  0m30.0s/1m0s
+
+running (0m31.0s), 1/1 VUs, 91 complete and 0 interrupted iterations
+steady_load   [  52% ] 1 VUs  0m31.0s/1m0s
+
+running (0m32.0s), 1/1 VUs, 94 complete and 0 interrupted iterations
+steady_load   [  53% ] 1 VUs  0m32.0s/1m0s
+
+running (0m33.0s), 1/1 VUs, 96 complete and 0 interrupted iterations
+steady_load   [  55% ] 1 VUs  0m33.0s/1m0s
+
+running (0m34.0s), 1/1 VUs, 99 complete and 0 interrupted iterations
+steady_load   [  57% ] 1 VUs  0m34.0s/1m0s
+
+running (0m35.0s), 1/1 VUs, 103 complete and 0 interrupted iterations
+steady_load   [  58% ] 1 VUs  0m35.0s/1m0s
+
+running (0m36.0s), 1/1 VUs, 105 complete and 0 interrupted iterations
+steady_load   [  60% ] 1 VUs  0m36.0s/1m0s
+
+running (0m37.0s), 1/1 VUs, 107 complete and 0 interrupted iterations
+steady_load   [  62% ] 1 VUs  0m37.0s/1m0s
+
+running (0m38.0s), 1/1 VUs, 111 complete and 0 interrupted iterations
+steady_load   [  63% ] 1 VUs  0m38.0s/1m0s
+
+running (0m39.0s), 1/1 VUs, 114 complete and 0 interrupted iterations
+steady_load   [  65% ] 1 VUs  0m39.0s/1m0s
+
+running (0m40.0s), 1/1 VUs, 117 complete and 0 interrupted iterations
+steady_load   [  67% ] 1 VUs  0m40.0s/1m0s
+
+running (0m41.0s), 1/1 VUs, 120 complete and 0 interrupted iterations
+steady_load   [  68% ] 1 VUs  0m41.0s/1m0s
+
+running (0m42.0s), 1/1 VUs, 123 complete and 0 interrupted iterations
+steady_load   [  70% ] 1 VUs  0m42.0s/1m0s
+
+running (0m43.0s), 1/1 VUs, 126 complete and 0 interrupted iterations
+steady_load   [  72% ] 1 VUs  0m43.0s/1m0s
+
+running (0m44.0s), 1/1 VUs, 129 complete and 0 interrupted iterations
+steady_load   [  73% ] 1 VUs  0m44.0s/1m0s
+
+running (0m45.0s), 1/1 VUs, 132 complete and 0 interrupted iterations
+steady_load   [  75% ] 1 VUs  0m45.0s/1m0s
+
+running (0m46.0s), 1/1 VUs, 135 complete and 0 interrupted iterations
+steady_load   [  77% ] 1 VUs  0m46.0s/1m0s
+
+running (0m47.0s), 1/1 VUs, 138 complete and 0 interrupted iterations
+steady_load   [  78% ] 1 VUs  0m47.0s/1m0s
+
+running (0m48.0s), 1/1 VUs, 141 complete and 0 interrupted iterations
+steady_load   [  80% ] 1 VUs  0m48.0s/1m0s
+
+running (0m49.0s), 1/1 VUs, 145 complete and 0 interrupted iterations
+steady_load   [  82% ] 1 VUs  0m49.0s/1m0s
+
+running (0m50.0s), 1/1 VUs, 148 complete and 0 interrupted iterations
+steady_load   [  83% ] 1 VUs  0m50.0s/1m0s
+
+running (0m51.0s), 1/1 VUs, 151 complete and 0 interrupted iterations
+steady_load   [  85% ] 1 VUs  0m51.0s/1m0s
+
+running (0m52.0s), 1/1 VUs, 154 complete and 0 interrupted iterations
+steady_load   [  87% ] 1 VUs  0m52.0s/1m0s
+
+running (0m53.0s), 1/1 VUs, 157 complete and 0 interrupted iterations
+steady_load   [  88% ] 1 VUs  0m53.0s/1m0s
+
+running (0m54.0s), 1/1 VUs, 160 complete and 0 interrupted iterations
+steady_load   [  90% ] 1 VUs  0m54.0s/1m0s
+
+running (0m55.0s), 1/1 VUs, 164 complete and 0 interrupted iterations
+steady_load   [  92% ] 1 VUs  0m55.0s/1m0s
+
+running (0m56.0s), 1/1 VUs, 167 complete and 0 interrupted iterations
+steady_load   [  93% ] 1 VUs  0m56.0s/1m0s
+
+running (0m57.0s), 1/1 VUs, 169 complete and 0 interrupted iterations
+steady_load   [  95% ] 1 VUs  0m57.0s/1m0s
+
+running (0m58.0s), 1/1 VUs, 172 complete and 0 interrupted iterations
+steady_load   [  97% ] 1 VUs  0m58.0s/1m0s
+
+running (0m59.0s), 1/1 VUs, 175 complete and 0 interrupted iterations
+steady_load   [  98% ] 1 VUs  0m59.0s/1m0s
+
+running (1m00.0s), 1/1 VUs, 177 complete and 0 interrupted iterations
+steady_load   [ 100% ] 1 VUs  1m00.0s/1m0s
+
+     ✓ status is 201
+
+     checks.........................: 100.00% 178 out of 178
+     data_received..................: 128 kB  2.1 kB/s
+     data_sent......................: 182 kB  3.0 kB/s
+     http_req_blocked...............: avg=21.12µs  min=6.03µs   med=9.47µs   max=1.45ms   p(90)=12.08µs  p(95)=12.67µs 
+     http_req_connecting............: avg=4.8µs    min=0s       med=0s       max=481.59µs p(90)=0s       p(95)=0s      
+   ✓ http_req_duration..............: avg=337.06ms min=272.51ms med=323.33ms max=591.29ms p(90)=398.12ms p(95)=431.66ms
+       { expected_response:true }...: avg=337.06ms min=272.51ms med=323.33ms max=591.29ms p(90)=398.12ms p(95)=431.66ms
+   ✓ http_req_failed................: 0.00%   0 out of 178
+     http_req_receiving.............: avg=24.37ms  min=20.65ms  med=22.96ms  max=50.46ms  p(90)=28.27ms  p(95)=36.33ms 
+     http_req_sending...............: avg=52.33µs  min=29.56µs  med=48.52µs  max=439.75µs p(90)=65.07µs  p(95)=86.68µs 
+     http_req_tls_handshaking.......: avg=0s       min=0s       med=0s       max=0s       p(90)=0s       p(95)=0s      
+     http_req_waiting...............: avg=312.63ms min=251.2ms  med=299.3ms  max=568.26ms p(90)=374.84ms p(95)=407.9ms 
+     http_reqs......................: 178     2.962978/s
+     iteration_duration.............: avg=337.46ms min=272.99ms med=323.68ms max=591.73ms p(90)=398.5ms  p(95)=431.99ms
+     iterations.....................: 178     2.962978/s
+     vus............................: 1       min=1          max=1
+     vus_max........................: 1       min=1          max=1
+
+
+running (1m00.1s), 0/1 VUs, 178 complete and 0 interrupted iterations
+steady_load ✓ [ 100% ] 1 VUs  1m0s

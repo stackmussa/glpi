@@ -1,0 +1,28 @@
+PHPUnit 12.5.42 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.4.28
+Configuration: /var/www/glpi/tests/team/phpunit.team.xml
+
+................                                                  16 / 16 (100%)
+
+Time: 00:00.059, Memory: 38.50 MB
+
+Ticket Business Rules (Glpi\Tests\Team\Unit\TicketBusinessRules)
+ ✔ Compute priority matrix and fallback
+ ✔ Can assign to me truth table with data set "deleted_blocks_even_with_steal"
+ ✔ Can assign to me truth table with data set "closed_blocks_even_with_steal"
+ ✔ Can assign to me truth table with data set "open_steal_when_assigned"
+ ✔ Can assign to me truth table with data set "open_own_when_unassigned"
+ ✔ Can assign to me truth table with data set "open_own_fails_when_assigned"
+ ✔ Can assign to me truth table with data set "open_no_rights_unassigned"
+ ✔ Is allowed status and allowed status array
+ ✔ Can assign checks deleted closed and right
+ ✔ Can requester update item with data set "requester_open_no_items"
+ ✔ Can requester update item with data set "recipient_open_no_items"
+ ✔ Can requester update item with data set "unrelated_user_denied"
+ ✔ Can requester update item with data set "solved_ticket_denied"
+ ✔ Can requester update item with data set "closed_ticket_denied"
+ ✔ Can requester update item with data set "has_followup_denied"
+ ✔ Can requester update item with data set "has_task_denied"
+
+OK (16 tests, 35 assertions)

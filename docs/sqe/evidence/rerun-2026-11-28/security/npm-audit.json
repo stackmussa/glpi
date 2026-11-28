@@ -1,0 +1,293 @@
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {
+    "@typescript-eslint/eslint-plugin": {
+      "name": "@typescript-eslint/eslint-plugin",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "@typescript-eslint/type-utils",
+        "@typescript-eslint/utils"
+      ],
+      "effects": [],
+      "range": "6.16.0 - 8.72.2",
+      "nodes": [
+        "node_modules/@typescript-eslint/eslint-plugin"
+      ],
+      "fixAvailable": true
+    },
+    "@typescript-eslint/parser": {
+      "name": "@typescript-eslint/parser",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "@typescript-eslint/typescript-estree"
+      ],
+      "effects": [],
+      "range": "6.16.0 - 8.72.2",
+      "nodes": [
+        "node_modules/@typescript-eslint/parser"
+      ],
+      "fixAvailable": true
+    },
+    "@typescript-eslint/type-utils": {
+      "name": "@typescript-eslint/type-utils",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@typescript-eslint/typescript-estree",
+        "@typescript-eslint/utils"
+      ],
+      "effects": [
+        "@typescript-eslint/eslint-plugin"
+      ],
+      "range": "6.16.0 - 8.72.2",
+      "nodes": [
+        "node_modules/@typescript-eslint/type-utils"
+      ],
+      "fixAvailable": true
+    },
+    "@typescript-eslint/typescript-estree": {
+      "name": "@typescript-eslint/typescript-estree",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "minimatch"
+      ],
+      "effects": [
+        "@typescript-eslint/parser",
+        "@typescript-eslint/type-utils",
+        "@typescript-eslint/utils"
+      ],
+      "range": "6.16.0 - 8.72.2",
+      "nodes": [
+        "node_modules/@typescript-eslint/typescript-estree"
+      ],
+      "fixAvailable": true
+    },
+    "@typescript-eslint/utils": {
+      "name": "@typescript-eslint/utils",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@typescript-eslint/typescript-estree"
+      ],
+      "effects": [],
+      "range": "6.16.0 - 8.72.2",
+      "nodes": [
+        "node_modules/@typescript-eslint/utils"
+      ],
+      "fixAvailable": true
+    },
+    "@vue/test-utils": {
+      "name": "@vue/test-utils",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "js-beautify"
+      ],
+      "effects": [],
+      "range": ">=2.5.0",
+      "nodes": [
+        "node_modules/@vue/test-utils"
+      ],
+      "fixAvailable": {
+        "name": "@vue/test-utils",
+        "version": "2.4.11",
+        "isSemVerMajor": true
+      }
+    },
+    "ctrf": {
+      "name": "ctrf",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "glob"
+      ],
+      "effects": [
+        "playwright-ctrf-json-reporter"
+      ],
+      "range": "0.0.11 - 0.5.0",
+      "nodes": [
+        "node_modules/ctrf"
+      ],
+      "fixAvailable": {
+        "name": "playwright-ctrf-json-reporter",
+        "version": "0.3.0",
+        "isSemVerMajor": true
+      }
+    },
+    "editorconfig": {
+      "name": "editorconfig",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "minimatch"
+      ],
+      "effects": [
+        "js-beautify"
+      ],
+      "range": "1.0.3 - 3.0.2",
+      "nodes": [
+        "node_modules/editorconfig"
+      ],
+      "fixAvailable": {
+        "name": "@vue/test-utils",
+        "version": "2.4.11",
+        "isSemVerMajor": true
+      }
+    },
+    "glob": {
+      "name": "glob",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1244013,
+          "name": "glob",
+          "dependency": "glob",
+          "title": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
+          "url": "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-400"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": ">=9.0.0 <=14.0.1"
+        },
+        "minimatch"
+      ],
+      "effects": [
+        "ctrf",
+        "js-beautify",
+        "vue3-gettext"
+      ],
+      "range": "9.0.0 - 14.0.1",
+      "nodes": [
+        "node_modules/ctrf/node_modules/glob",
+        "node_modules/js-beautify/node_modules/glob",
+        "node_modules/vue3-gettext/node_modules/glob"
+      ],
+      "fixAvailable": {
+        "name": "vue3-gettext",
+        "version": "2.4.0",
+        "isSemVerMajor": true
+      }
+    },
+    "js-beautify": {
+      "name": "js-beautify",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "editorconfig",
+        "glob"
+      ],
+      "effects": [
+        "@vue/test-utils"
+      ],
+      "range": ">=1.14.9",
+      "nodes": [
+        "node_modules/js-beautify"
+      ],
+      "fixAvailable": {
+        "name": "@vue/test-utils",
+        "version": "2.4.11",
+        "isSemVerMajor": true
+      }
+    },
+    "minimatch": {
+      "name": "minimatch",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1244623,
+          "name": "minimatch",
+          "dependency": "minimatch",
+          "title": "minimatch has potential denial of service via globparts amplification",
+          "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-405"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": ">=7.0.0 <11.0.1"
+        }
+      ],
+      "effects": [
+        "@typescript-eslint/typescript-estree",
+        "editorconfig",
+        "glob"
+      ],
+      "range": "7.0.0 - 11.0.0",
+      "nodes": [
+        "node_modules/minimatch"
+      ],
+      "fixAvailable": {
+        "name": "vue3-gettext",
+        "version": "2.4.0",
+        "isSemVerMajor": true
+      }
+    },
+    "playwright-ctrf-json-reporter": {
+      "name": "playwright-ctrf-json-reporter",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "ctrf"
+      ],
+      "effects": [],
+      "range": "0.0.25-next-0 - 0.0.25-next-3 || 0.0.28-next-0 - 0.2.0",
+      "nodes": [
+        "node_modules/playwright-ctrf-json-reporter"
+      ],
+      "fixAvailable": {
+        "name": "playwright-ctrf-json-reporter",
+        "version": "0.3.0",
+        "isSemVerMajor": true
+      }
+    },
+    "vue3-gettext": {
+      "name": "vue3-gettext",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "glob"
+      ],
+      "effects": [],
+      "range": ">=2.5.0-alpha.1",
+      "nodes": [
+        "node_modules/vue3-gettext"
+      ],
+      "fixAvailable": {
+        "name": "vue3-gettext",
+        "version": "2.4.0",
+        "isSemVerMajor": true
+      }
+    }
+  },
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 13,
+      "high": 0,
+      "critical": 0,
+      "total": 13
+    },
+    "dependencies": {
+      "prod": 180,
+      "dev": 817,
+      "optional": 72,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 1025
+    }
+  }
+}
