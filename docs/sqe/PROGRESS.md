@@ -23,7 +23,19 @@
 | **P14** | Defect Management, RCA, Pareto & GQM | 2026-11-26 05:54 (+05:00) | 2026-11-26 18:42 (+05:00) | **PASS** | `5f09c8790b` + updated [DEFECTS_RCA_GQM.md](./DEFECTS_RCA_GQM.md) | **P15** |
 | **P15** | Test Completion & Release/Hold | 2026-11-26 05:55 (+05:00) | 2026-11-26 19:37 (+05:00) | **PASS** | [TEST_COMPLETION_REPORT.md](./TEST_COMPLETION_REPORT.md) (`HOLD`) | **P16** |
 | **P16** | Final Audit, Evidence Capture & Package (Section A) | 2026-11-26 05:55 (+05:00) | 2026-11-26 23:45 (+05:00) | **PASS** | [FINAL_AUDIT.md](./FINAL_AUDIT.md), `46` verified PNGs, Section `A` PDF & ZIP | **P17** |
-| **P17** | Reviewer Gaps, SonarCloud CI & `sqe-final` Integration | 2026-11-29 03:30 (+05:00) | 2026-11-29 18:15 (+05:00) | **IN PROGRESS** | PR #2 (`6b7db50045`), PR #3 (`75e493f43c`), Issues `#4`–`#10`, SonarCloud Run `#9` (`9d94a9c670`, `OK`), 3 licence headers fixed | Complete |
+| **P17** | Reviewer Gaps, SonarCloud CI & `sqe-final` Integration | 2026-11-29 03:30 (+05:00) | 2026-11-29 19:45 (+05:00) | **PASS** | PR #2 (`6b7db50045`), PR #3 (`75e493f43c`), PR #11 (`f3b3f32cac`, `15/15`), Issues `#4`–`#10`, SonarCloud Run `#12` (`OK`), `sqe-mussa`/`sqe-nisar` synced | Complete |
+
+---
+
+## P17 — Branch & PR Check Recovery Status Table (`sqe-final` Integration)
+
+| Branch / PR | Previous Failing Checks | Root Cause | Fix Owner | Fix Status | Latest Workflow Run | Final Check Result |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: |
+| **`sqe-final`** (`f3b3f32cac`+) | Missing `vars.SONAR_HOST_URL` & `3` licence headers (`docker-compose.sqe.yml`, `glpi-tickets-sqe.openapi.yaml`, `run_infection.sh`) | Old `sqe-quality-gate.yml` checked `secrets.SONAR_HOST_URL` & `@v4`; `tools/HEADER` missing/outdated on `3` files | Mussa / Nisar | **Fixed on `sqe-final`** | [`Run #12`](https://github.com/stackmussa/glpi/actions/runs/46272293029) (`4/4` + SonarCloud `OK`) | **PASS (`4/4`)** |
+| **`zain/sqe-final` — PR #11** (`53fd75be10` -> `f3b3f32cac`) | `12/15`: `sonarqube-quality-gate`, `Lint on PHP 8.3`, `Lint on PHP 8.5` | Branched pre-`9d94a9c670` & pre-`d614a371af` licence headers; merged `origin/sqe-final` into `zain/sqe-final` | Zain (after Mussa Phase B) | **Fixed & Merged into `sqe-final`** | PR #11 (`53fd75be10` -> `f3b3f32cac`) | **PASS (`15/15`)** |
+| **`sqe-mussa` — PR #3** (`7231dd05a3`, merged `75e493f43c`) | `11/14`: `sonarqube-quality-gate`, `Lint on PHP 8.3`, `Lint on PHP 8.5` | Pre-SonarCloud config, pre-licence headers, and `.mjs` ESLint `sourceType: module` (fixed in PR #11 & Phase B) | Mussa (lint/Sonar) + Zain (`.mjs` ESLint) | **Fixed on `sqe-final`; `sqe-mussa` synced (`--ff-only`)** | [`Run #12`](https://github.com/stackmussa/glpi/actions/runs/46272293029) (branch tip) | **PASS (`4/4` on tip; PR #3 closed/merged)** |
+| **`sqe-nisar` — PR #2** (`9b34275e50`, merged `6b7db50045`) | `11/15`: `sonarqube-quality-gate`, `openapi-generator-check`, `Lint on PHP 8.3/8.5` | Mussa's `generate_from_openapi.py` wasn't on `sqe-nisar`; `php-cs-fixer` (`5` files) + licence headers resolved on `sqe-final` | Nisar + Mussa | **Fixed on `sqe-final`; `sqe-nisar` synced (`--ff-only`)** | [`Run #12`](https://github.com/stackmussa/glpi/actions/runs/46272293029) (branch tip) | **PASS (`4/4` on tip; PR #2 closed/merged)** |
+| **`zain/review-fixes` — PR #1** (`ad1d9ae4bd`) | `9/12`: `Verify commit authorship`, `Lint on PHP 8.3/8.5` | `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` + pre-PR #11 lint/headers | Zain (`Zain-Shykh`, untouched per Phase E) | **Still Failing (Untouched / Superseded by PR #11)** | PR #1 (`46153554328` / `46153554553`) | **FAIL (`9/12`, open/unmerged)** |
 
 ---
 
