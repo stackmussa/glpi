@@ -22,7 +22,8 @@
 | **P13** | GitHub Actions CI Quality Gates | 2026-11-26 18:27 (+05:00) | 2026-11-26 18:32 (+05:00) | **PASS (Local)** | `sqe-quality-gate.yml`, `verify_sqe_gate.php`, `CI_QUALITY_GATE.md` | **P14** |
 | **P14** | Defect Management, RCA, Pareto & GQM | 2026-11-26 05:54 (+05:00) | 2026-11-26 18:42 (+05:00) | **PASS** | `5f09c8790b` + updated [DEFECTS_RCA_GQM.md](./DEFECTS_RCA_GQM.md) | **P15** |
 | **P15** | Test Completion & Release/Hold | 2026-11-26 05:55 (+05:00) | 2026-11-26 19:37 (+05:00) | **PASS** | [TEST_COMPLETION_REPORT.md](./TEST_COMPLETION_REPORT.md) (`HOLD`) | **P16** |
-| **P16** | Final Audit, Evidence Capture & Package (Section A) | 2026-11-26 05:55 (+05:00) | 2026-11-26 23:45 (+05:00) | **PASS** | [FINAL_AUDIT.md](./FINAL_AUDIT.md), `46` verified PNGs, Section `A` PDF & ZIP | Complete |
+| **P16** | Final Audit, Evidence Capture & Package (Section A) | 2026-11-26 05:55 (+05:00) | 2026-11-26 23:45 (+05:00) | **PASS** | [FINAL_AUDIT.md](./FINAL_AUDIT.md), `46` verified PNGs, Section `A` PDF & ZIP | **P17** |
+| **P17** | Reviewer Gaps, SonarCloud CI & `sqe-final` Integration | 2026-11-29 03:30 (+05:00) | 2026-11-29 18:15 (+05:00) | **IN PROGRESS** | PR #2 (`6b7db50045`), PR #3 (`75e493f43c`), Issues `#4`–`#10`, SonarCloud Run `#9` (`9d94a9c670`, `OK`), 3 licence headers fixed | Complete |
 
 ---
 

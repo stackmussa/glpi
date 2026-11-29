@@ -29,15 +29,16 @@ Earlier GitHub Actions runs (`#1`–`#4`) failed immediately at workflow parse t
    - Validates [`openapi/glpi-tickets-sqe.openapi.yaml`](../../openapi/glpi-tickets-sqe.openapi.yaml) and regenerates EP/BVA vectors into `tests/team/results/ci_generated_api_data.json`.
 3. **`sonarqube-quality-gate`** (`needs: unit-whitebox-and-mutation`):
    - Downloads `sqe-unit-mutation-reports` artifact (`unit-clover.xml`).
-   - Validates `SONAR_TOKEN` and `SONAR_HOST_URL` explicitly at step level (fails with `::error::` if missing), then executes `SonarSource/sonarqube-scan-action@v4` with `-Dsonar.qualitygate.wait=true`.
+   - Validates `secrets.SONAR_TOKEN` and `vars.SONAR_HOST_URL` (`https://sonarcloud.io`) explicitly at step level (fails with `::error::` if missing), then executes `SonarSource/sonarqube-scan-action@v8.5.1` with `-Dsonar.qualitygate.wait=true`.
+   - Verified green on `sqe-final` commit `9d94a9c670` in Run `#9` ([46264740535](https://github.com/stackmussa/glpi/actions/runs/46264740535)): all `3` jobs (`unit-whitebox-and-mutation`, `openapi-generator-check`, `sonarqube-quality-gate`) passed and uploaded `sqe-final` to [`stackmussa_glpi`](https://sonarcloud.io/project/overview?id=stackmussa_glpi).
 
 ---
 
-## 3. Investigation of PR #1 & Commit Authorship Gate Failure
+## 3. Investigation of PR #1 & Lint / Licence Header Fixes
 
 Inspection of PR #1 (`zain/review-fixes` → `sqe-mussa` by `Zain-Shykh`, left **Open / NOT merged**) showed two upstream GLPI workflow failures:
 1. **`.github/workflows/commit-authorship.yml` (`Commit authorship gate / Verify commit authorship`):** Upstream GLPI enforces human-only commit authorship/co-authorship on `pull_request_target` using a regex denylist (`@anthropic\.com`, `^claude`, etc.). Commits `e1d1b2d`–`ad1d9ae` on `zain/review-fixes` (and `sqe-zain`) include `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`, causing `commit-authorship.yml` to fail in 4 seconds. Per branch-protection rules, `sqe-zain` and `zain/review-fixes` are preserved untouched without silently rewriting history.
-2. **`.github/workflows/ci.yml` (`Lint on PHP 8.3 / 8.5`):** Failed on `PHP lint`, `JS lint`, and `Misc lint` (`tools:licence_headers_check` missing GPLv3 headers on custom `tests/team/` files). GPLv3 headers have been added to Nisar's team PHP files (`TicketBusinessRulesTest.php`, `bootstrap.php`, `run_custom_mutators.php`, `verify_sqe_gate.php`).
+2. **`.github/workflows/ci.yml` (`Lint on PHP 8.3 / 8.5` → `tools:licence_headers_check`):** Checked `tools/HEADER` compliance across custom files and flagged missing/outdated `#` headers on `docker-compose.sqe.yml`, `openapi/glpi-tickets-sqe.openapi.yaml`, and `scripts/team/mutation/run_infection.sh` (alongside team PHP files). Exact GLPI GPLv3 headers matching `tools/HEADER` have now been applied to all three files on `sqe-final`.
 
 ---
 
