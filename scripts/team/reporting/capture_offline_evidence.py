@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 from pathlib import Path
 from evidence_capture_lib import render_log_to_raw_and_final
@@ -17,7 +18,7 @@ SS_DIR = REPO_ROOT / "docs" / "sqe" / "evidence" / "screenshots"
 
 ENV = os.environ.copy()
 ENV["PATH"] = r"E:\Docker\Docker\resources\bin;" + ENV.get("PATH", "")
-DOCKER_EXE = r"E:\Docker\Docker\resources\bin\docker.exe"
+DOCKER_EXE = shutil.which("docker") or r"E:\Docker\Docker\resources\bin\docker.exe"
 
 
 def run_cmd(cmd: list[str], cwd: Path = REPO_ROOT) -> tuple[int, str]:
@@ -37,8 +38,8 @@ def main() -> None:
     unit_filters = [
         ("TC-UNIT-001", "testComputePriorityMatrixAndFallback", "BR-01 Priority Compute & Boundary"),
         ("TC-UNIT-002", "testCanAssignToMeTruthTable", "BR-02 MCC 16-Row & MC/DC Pairs (canAssignToMe)"),
-        ("TC-UNIT-003", "testStatusTransitionsAndClosedLock|testAllowedStatusArray", "BR-03 Status Matrix & Closed Lock"),
-        ("TC-UNIT-004", "testCanAssignClosedOrDeletedLock|testCanRequesterUpdateItemAndClosedStatuses", "BR-04 Role & Requester Update Rules"),
+        ("TC-UNIT-003", "testIsAllowedStatusAndAllowedStatusArray", "BR-03 Status Matrix & Closed Lock"),
+        ("TC-UNIT-004", "testCanAssignChecksDeletedClosedAndRight|testCanRequesterUpdateItem", "BR-04 Role & Requester Update Rules"),
     ]
     for tc_id, flt, label in unit_filters:
         out_png = SS_DIR / "unit" / tc_id / f"{tc_id}_01_phpunit-execution.png"
@@ -50,6 +51,8 @@ def main() -> None:
             "--testdox", "--filter", flt,
         ])
         (REPO_ROOT / "tests" / "team" / "results" / f"{tc_id.lower()}_phpunit.txt").write_text(out, encoding="utf-8")
+        if rc != 0 or "No tests executed" in out:
+            raise SystemExit(f"{tc_id}: PHPUnit did not pass (exit={rc}); no screenshot written.\n{out}")
         dims = render_log_to_raw_and_final(
             f"PHPUnit 12.5.42 — {tc_id} ({label})",
             f"docker exec glpi-sqe-app php vendor/bin/phpunit -c tests/team/phpunit.team.xml --testdox --filter '{flt}'",
@@ -81,12 +84,7 @@ def main() -> None:
     rc_gen, out_gen = run_cmd(["python", "scripts/team/generate_api_data/generate_from_openapi.py"])
     gen_json = json.loads((REPO_ROOT / "tests" / "team" / "fixtures" / "generated_api_data.json").read_text(encoding="utf-8"))
     bva_preview = json.dumps(gen_json["schemas"]["TicketCreate"]["urgency"]["bva_3_point"], indent=2)
-    diff_preview = (
-        f"{out_gen}\n\nGenerated 3-Point BVA (urgency):\n{bva_preview}\n\n"
-        "2-Constraint Regeneration Effect (generated_api_data_after_demo.json):\n"
-        " - urgency.maximum: 5 -> 4 (generated BVA shifts [0..6] -> [0..5])\n"
-        " - name.minLength: 1 -> 5 (too_short string length shifts 0 -> 4 chars)"
-    )
+    diff_preview = f"{out_gen}\n\nGenerated 3-Point BVA (urgency):\n{bva_preview}"
     dims = render_log_to_raw_and_final(
         "OpenAPI 3.x EP & 3-Point BVA Generator — TC-GEN-001",
         "python scripts/team/generate_api_data/generate_from_openapi.py",
@@ -98,7 +96,7 @@ def main() -> None:
 
     # 3. Security Dependency Audits (TC-SEC-002)
     rc_comp, out_comp = run_cmd(["docker", "exec", "glpi-sqe-app", "composer", "audit", "--locked"])
-    rc_npm, out_npm = run_cmd(["cmd", "/c", "npm audit --package-lock-only --json > NUL & npm audit --package-lock-only"])
+    rc_npm, out_npm = run_cmd([shutil.which("npm") or "npm", "audit", "--package-lock-only"])
     sec_text = (
         "=== 1. PHP Composer Lockfile Audit (composer audit --locked) ===\n"
         + "\n".join(out_comp.splitlines()[:32])
@@ -126,12 +124,14 @@ def main() -> None:
         fail_rate = m["http_req_failed"]["value"] * 100.0
         chk_pass = int(m["checks"]["passes"])
         chk_fail = int(m["checks"]["fails"])
+        fail_ok = "PASS" if fail_rate < 1.0 else "FAIL"
+        p95_ok = "PASS" if p95 <= 1000.0 else "FAIL"
         return (
             f"File: tests/team/results/{fname}\n"
             f"  Completed Requests : {reqs} ({rps:.3f} req/s, 60s steady state)\n"
             f"  Checks Passed      : {chk_pass} pass / {chk_fail} fail\n"
-            f"  Unexpected Failure : {fail_rate:.2f}% (Limit < 1.00% -> PASS)\n"
-            f"  Median / p(95)     : {med:.2f} ms / {p95:.2f} ms (Limit <= 1000.00 ms -> FAIL: DEF-PERF-01)"
+            f"  Unexpected Failure : {fail_rate:.2f}% (Limit < 1.00% -> {fail_ok})\n"
+            f"  Median / p(95)     : {med:.2f} ms / {p95:.2f} ms (Limit <= 1000.00 ms -> {p95_ok})"
         )
 
     k6_1vu_txt = summarize_k6("k6-1vu-run1.json") + "\n\n" + summarize_k6("k6-1vu-run2.json")
@@ -199,7 +199,7 @@ def main() -> None:
     mut_txt = f"=== Custom Domain AST Mutators ===\n{out_cm}\n\n=== Infection 0.35.12 Covered Summary ===\n{inf_sum}\n\n{inf_rep}"
     dims = render_log_to_raw_and_final(
         "Mutation Testing (Infection 0.35.12 + 3 Custom AST Mutators) — TC-MUT-001",
-        "docker exec glpi-sqe-app php scripts/team/mutation/run_custom_mutators.php",
+        "run_custom_mutators.php output, then saved infection-summary.json and infection-report.txt",
         mut_txt,
         RAW_DIR / "mutation" / "TC-MUT-001.png",
         SS_DIR / "mutation" / "TC-MUT-001" / "TC-MUT-001_01_mutation-custom-and-msi.png",
@@ -210,7 +210,7 @@ def main() -> None:
     surv_head = "\n".join(surv_txt.splitlines()[:45])
     dims = render_log_to_raw_and_final(
         "Infection 0.35.12 Uncovered Sibling Mutant Sample (35 Generated) — TC-MUT-002",
-        "docker exec glpi-sqe-app bash /var/www/glpi/scripts/team/mutation/run_infection.sh survivors-sample",
+        "First 45 lines of saved infection-survivors-sample.txt",
         surv_head,
         RAW_DIR / "mutation" / "TC-MUT-002.png",
         SS_DIR / "mutation" / "TC-MUT-002" / "TC-MUT-002_01_surviving-mutants-sample.png",
