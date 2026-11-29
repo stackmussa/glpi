@@ -79,20 +79,20 @@ jobs:
         with:
           name: sqe-unit-mutation-reports
           path: tests/team/results
-      - name: Validate Required SonarQube Secrets (Explicit Failure If Unconfigured)
+      - name: Validate Required SonarQube Cloud Configuration (Explicit Failure If Unconfigured)
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
         run: |
           if [ -z "$SONAR_TOKEN" ] || [ -z "$SONAR_HOST_URL" ]; then
-            echo "::error::SonarQube Quality Gate cannot run because SONAR_TOKEN and/or SONAR_HOST_URL repository secrets are not configured. Configure both secrets on GitHub to enforce static analysis."
+            echo "::error::SonarQube Quality Gate cannot run because secrets.SONAR_TOKEN and/or vars.SONAR_HOST_URL are not configured."
             exit 1
           fi
       - name: Run SonarScanner & Wait for Quality Gate
-        uses: SonarSource/sonarqube-scan-action@v4
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
         with:
           args: >
             -Dsonar.qualitygate.wait=true
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
