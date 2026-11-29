@@ -1,9 +1,47 @@
-# SonarQube Static Analysis Report — GLPI 12.0.2 Assistance / Tickets (P11)
+# SonarQube Static Analysis Report — GLPI 12.0.2 Assistance / Tickets (P11 & Cloud CI)
 
-**Engine:** SonarQube Community Build (`sonarqube:community` `26.11.0.134175`) + SonarScanner CLI (`sonarsource/sonar-scanner-cli` `8.5.0.16571`)  
-**Project Config:** [`sonar-project.properties`](../../sonar-project.properties) (`sonar.projectKey=glpi-sqe-tickets`)  
-**Coverage Input:** `tests/team/results/unit-clover.xml` (initial scan used `16` unit tests / `0.6%` overall coverage; updated team unit suite now covers `46` tests / `97` assertions / `1.17%` full-class line coverage / `100.00%` across `21` targeted business-rule methods)  
-**Raw Evidence:** `tests/team/results/sonarqube-metrics.json`, `tests/team/results/sonarqube-issues-and-files.json`
+## 0. SonarQube Cloud Integration Summary (`stackmussa_glpi`)
+
+- **Service & Dashboard:** SonarQube Cloud — [https://sonarcloud.io/project/overview?id=stackmussa_glpi](https://sonarcloud.io/project/overview?id=stackmussa_glpi)
+- **Organization Key (`sonar.organization`):** `stackmussa`
+- **Project Key (`sonar.projectKey`):** `stackmussa_glpi` (`glpi`, Public)
+- **Project Config:** [`sonar-project.properties`](../../sonar-project.properties) (`sonar.sources=src,ajax,front,inc,install,routes,dependency_injection,public/index.php`, `sonar.tests=tests/team/unit`, `sonar.php.coverage.reportPaths=tests/team/results/unit-clover.xml`)
+- **Scanner & GitHub Action:** `SonarSource/sonarqube-scan-action@v8.5.1` (SonarScanner CLI `8.5.0.16571`, `SONAR_TOKEN` secret + `vars.SONAR_HOST_URL=https://sonarcloud.io`, Automatic Analysis disabled so CI uploads execute with Clover coverage)
+- **Verified Workflow Run:** `SQE Quality Gate` Run `#9` — [https://github.com/stackmussa/glpi/actions/runs/46264740535](https://github.com/stackmussa/glpi/actions/runs/46264740535) (`2026-11-29T13:04 UTC` / `18:04 +05:00`, branch `sqe-final`, commit `9d94a9c670`) — all `3` jobs (`openapi-generator-check`, `unit-whitebox-and-mutation`, `sonarqube-quality-gate`) **PASS**
+- **Quality Gate (`sqe-final`):** **`OK`** (New Code checks: `new_reliability_rating = 1`, `new_security_rating = 1`, `new_maintainability_rating = 1`, `new_duplicated_lines_density = 0.0%`, `new_security_hotspots_reviewed = 100.0%`)
+
+### SonarQube Cloud Measures (`sqe-final` CI vs `12.0/bugfixes` Main Baseline vs Local Community Build)
+
+| Metric / Dimension | SonarCloud `sqe-final` CI (`9d94a9c670`) | SonarCloud `12.0/bugfixes` AutoScan (`85f2e79c10`) | Local `glpi-sqe-tickets` (`26.11.0`) |
+| :--- | :---: | :---: | :---: |
+| **Scope** | First-party GLPI (`2,104` scanned files incl. `src`, `ajax`, `front`, `inc`, `install`, `routes`) | Full repo default AutoScan (`1,485,068` NCLOC) | `3` targeted files (`16,425` NCLOC) |
+| **Quality Gate (`status`)** | **`OK`** (Short-lived branch New Code) | `NONE` (Baseline main scan) | **`OK`** (`alert_status=OK` New Code) |
+| **Coverage (`line_coverage`)** | **`0.1%`** (`145` covered / `136,695` lines to cover via CI `unit-clover.xml`) | Not imported (AutoScan has no PHPUnit artifact) | `0.6%` initial -> `1.17%` (`124/10,563` updated local `Ticket`+`CommonITILObject`; `100.00%` on `21` BR methods) |
+| **Duplicated Lines %** | **`59.1%`** (`806,784` lines; driven heavily by legacy SQL dumps in `install/mysql/*.sql`) | `45.6%` | `6.9%` (`3` PHP files only) |
+| **Bugs / Vulnerabilities / Code Smells** | `0` / `0` / `0` *(New Code relative to `12.0/bugfixes`)* | **`370` / `606` / `231` (`1,207` total)** | `1` / `10` / `0` (`11` total) |
+| **Security Hotspots** | `0` (`new_security_hotspots = 0`) | `0` | `0` |
+| **Severity Breakdown** | `0` Blocker/Critical/Major/Minor/Info on New Code | **`93` Blocker, `107` Critical, `807` Major, `200` Minor, `0` Info** | `0` Blocker, `1` Critical, `10` Major |
+
+### Important SonarCloud Findings (`12.0/bugfixes` Overall Code + Targeted Scope)
+
+- All `11` issues previously identified in our local scan are confirmed identically on SonarCloud `12.0/bugfixes`:
+  - `src/Glpi/Api/HL/Controller/ITILController.php:2346` (`1` Critical Bug, `php:S4824` — unset `&$member` after loop)
+  - `src/Ticket.php:2171, 2222, 4514, 4899` (`4` Major Vulnerabilities, `php:S2245` — `mt_rand()` DOM ID suffixes)
+  - `src/CommonITILObject.php:6615, 7061, 7531, 11004, 11124, 11577` (`6` Major Vulnerabilities, `php:S2245` — DOM IDs & survey sampling)
+- Additional high-severity upstream findings surfaced across full GLPI `12.0/bugfixes` on SonarCloud (`1,207` total):
+  - **Major (`phpsecurity:S6173`, Reflection Injection):** `src/Plugin.php:978, 1034, 1956` and `ajax/treebrowse.php:74`
+  - **Critical (`php:S4790`, Weak Hash Algorithm):** `src/User.php:6350`, `src/Glpi/Inventory/Asset/Software.php:900`, and `tests/functional/UserTest.php:83, 980`
+  - **Blocker (`php:S2014` / `php:S2699`):** Static `$this` references in `tests/functional/PluginTest.php` (`373–399, 1175–1176`) and assertionless tests in `tests/functional/DBTest.php:87`, `AssetControllerTest.php:1045`, `AssignableItemTest.php:423`
+- **Limitations & Recommendations:**
+  1. Because `sqe-final` is treated by SonarCloud as a **short-lived branch** against `12.0/bugfixes`, issue totals on `sqe-final` show `0` (New Code only) while full historical `1,207` issues remain visible on `12.0/bugfixes` (and would surface on `sqe-final` if promoted to long-lived/main branch).
+  2. Scanning `install/mysql/*.sql` (`glpi-0.90.0-empty.sql` .. `glpi-11.0.11-empty.sql`) inflates project-wide `duplicated_lines_density` to `59.1%`; keeping exclusions clean to `vendor/**`, `files/**`, `public/lib/**`, `node_modules/**`, etc. avoids masking any first-party PHP code.
+  3. Overall project unit coverage (`0.1%`, `145 / 136,695` lines) reflects that only our scoped unit suite (`tests/team/phpunit.team.xml`) runs in `SQE Quality Gate`; API (`13` tests) and Playwright E2E/security suites verify the remaining layers externally.
+
+---
+
+**Local Baseline Engine:** SonarQube Community Build (`sonarqube:community` `26.11.0.134175`) + SonarScanner CLI (`sonarsource/sonar-scanner-cli` `8.5.0.16571`, key `glpi-sqe-tickets`)  
+**Local Coverage Input:** `tests/team/results/unit-clover.xml` (initial scan used `16` unit tests / `0.6%` overall coverage; updated team unit suite now covers `46` tests / `97` assertions / `1.17%` full-class line coverage / `100.00%` across `21` targeted business-rule methods)  
+**Local Raw Evidence:** `tests/team/results/sonarqube-metrics.json`, `tests/team/results/sonarqube-issues-and-files.json`
 
 ---
 
