@@ -67,9 +67,9 @@ if (!is_object($DB)) {
             ];
         }
 
-        public function request(array $criteria): \ArrayObject
+        public function request(array $criteria): ArrayObject
         {
-            return new \ArrayObject([['cpt' => 0]]);
+            return new ArrayObject([['cpt' => 0]]);
         }
     };
 }

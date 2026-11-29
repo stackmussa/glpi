@@ -1,5 +1,38 @@
 <?php
 
+/**
+ * ---------------------------------------------------------------------
+ *
+ * GLPI - Gestionnaire Libre de Parc Informatique
+ *
+ * http://glpi-project.org
+ *
+ * @copyright 2015-2026 Teclib' and contributors.
+ * @copyright 2003-2014 by the INDEPNET Development Team.
+ * @licence   https://www.gnu.org/licenses/gpl-3.0.html
+ *
+ * ---------------------------------------------------------------------
+ *
+ * LICENSE
+ *
+ * This file is part of GLPI.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * ---------------------------------------------------------------------
+ */
+
 declare(strict_types=1);
 
 /**
@@ -74,9 +107,10 @@ Config::setConfigurationValues('core', [
     'enable_api_login_credentials' => 1,
 ]);
 
-// 1 = Self-Service, 6 = Technician (verified in glpi_profiles)
+// 1 = Self-Service, 6 = Technician (no ASSIGN right), 7 = Supervisor (ASSIGN, STEAL, CHANGEPRIORITY)
 $selfServiceId = ensureUser('sqe_selfservice', 'SQE', 'SelfService', 1, $testPassword);
 $technicianId  = ensureUser('sqe_technician', 'SQE', 'Technician', 6, $testPassword);
+$supervisorId  = ensureUser('sqe_supervisor', 'SQE', 'Supervisor', 7, $testPassword);
 
 // Ensure synthetic OAuth2 client for HL REST API (/api.php/v2.1/token)
 $oauthClient = new OAuthClient();
@@ -101,13 +135,14 @@ if (empty($clients)) {
 $key = new GLPIKey();
 $authDir = $root . '/tests/team/.auth';
 if (!is_dir($authDir)) {
-    mkdir($authDir, 0775, true);
+    mkdir($authDir, 0o775, true);
 }
 file_put_contents($authDir . '/oauth.local.json', json_encode([
     'client_id'     => $oauthClient->fields['identifier'],
     'client_secret' => $key->decrypt($oauthClient->fields['secret']),
     'self_service'  => ['username' => 'sqe_selfservice', 'id' => $selfServiceId],
     'technician'    => ['username' => 'sqe_technician', 'id' => $technicianId],
+    'supervisor'    => ['username' => 'sqe_supervisor', 'id' => $supervisorId],
 ], JSON_PRETTY_PRINT));
 
 // Ensure 1 deterministic baseline synthetic ticket
@@ -121,7 +156,7 @@ if (empty($existingTickets)) {
         'urgency'            => 3,
         'impact'             => 3,
         'users_id_recipient' => $selfServiceId,
-        '_users_id_requester'=> [$selfServiceId],
+        '_users_id_requester' => [$selfServiceId],
         'entities_id'        => 0,
     ]);
 } else {
@@ -134,6 +169,7 @@ echo json_encode([
     'database'        => $dbName,
     'self_service_id' => $selfServiceId,
     'technician_id'   => $technicianId,
+    'supervisor_id'   => $supervisorId,
     'seed_ticket_id'  => $ticketId,
     'oauth_client'    => $oauthClient->fields['name'],
 ], JSON_PRETTY_PRINT) . PHP_EOL;

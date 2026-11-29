@@ -59,7 +59,7 @@ if (!is_dir($workDir . '/src')) {
     foreach ($dirs as $d) {
         $srcPath = $repoRoot . '/' . $d;
         $dstPath = $workDir . '/' . $d;
-        mkdir($dstPath, 0777, true);
+        mkdir($dstPath, 0o777, true);
         if (DIRECTORY_SEPARATOR === '/') {
             exec(sprintf('cp -a %s/. %s/', escapeshellarg($srcPath), escapeshellarg($dstPath)));
         }
@@ -270,7 +270,7 @@ $summary = [
 
 $resultsDir = $repoRoot . '/tests/team/results';
 if (!is_dir($resultsDir)) {
-    mkdir($resultsDir, 0775, true);
+    mkdir($resultsDir, 0o775, true);
 }
 $outFile = $resultsDir . '/custom-mutators.json';
 file_put_contents($outFile, json_encode($summary, JSON_PRETTY_PRINT));

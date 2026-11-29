@@ -39,9 +39,9 @@
  * Usage: php scripts/team/ci/verify_sqe_gate.php [--min-msi=80] [--min-custom=4] [--max-bugs=0]
  */
 $opts = getopt('', ['min-msi:', 'min-custom:', 'max-bugs::', 'require-sonar-clean::']);
-$minMsi = isset($opts['min-msi']) ? (float)$opts['min-msi'] : 80.0;
-$minCustom = isset($opts['min-custom']) ? (int)$opts['min-custom'] : 4;
-$maxBugs = isset($opts['max-bugs']) ? (int)$opts['max-bugs'] : 1; // baseline GLPI src has 1 upstream bug
+$minMsi = isset($opts['min-msi']) ? (float) $opts['min-msi'] : 80.0;
+$minCustom = isset($opts['min-custom']) ? (int) $opts['min-custom'] : 4;
+$maxBugs = isset($opts['max-bugs']) ? (int) $opts['max-bugs'] : 1; // baseline GLPI src has 1 upstream bug
 
 $failures = [];
 
@@ -53,8 +53,8 @@ if (!file_exists($customPath)) {
     $failures[] = "Missing custom-mutators.json";
 } else {
     $custom = json_decode(file_get_contents($customPath), true);
-    $killed = (int)($custom['killed'] ?? 0);
-    $total = (int)($custom['total'] ?? 0);
+    $killed = (int) ($custom['killed'] ?? 0);
+    $total = (int) ($custom['total'] ?? 0);
     echo sprintf("[1/4] Custom AST Mutators: %d/%d KILLED (required >= %d/%d)\n", $killed, $total, $minCustom, $minCustom);
     if ($killed < $minCustom || $killed !== $total) {
         $failures[] = "Custom mutators gate failed: {$killed}/{$total} killed";
@@ -67,8 +67,8 @@ if (!file_exists($infPath)) {
     $failures[] = "Missing infection-summary.json";
 } else {
     $inf = json_decode(file_get_contents($infPath), true);
-    $msi = (float)($inf['stats']['coveredCodeMsi'] ?? 0);
-    $cov = (float)($inf['stats']['mutationCodeCoverage'] ?? 0);
+    $msi = (float) ($inf['stats']['coveredCodeMsi'] ?? 0);
+    $cov = (float) ($inf['stats']['mutationCodeCoverage'] ?? 0);
     echo sprintf("[2/4] Infection Covered MSI: %.2f%% (required >= %.2f%%), Mutation Coverage: %.2f%%\n", $msi, $minMsi, $cov);
     if ($msi < $minMsi) {
         $failures[] = sprintf("Infection MSI %.2f%% < %.2f%% threshold", $msi, $minMsi);
@@ -114,10 +114,16 @@ if (!file_exists($sonarPath)) {
     foreach (($sonar['component']['measures'] ?? []) as $m) {
         $measures[$m['metric']] = $m['value'];
     }
-    $bugs = (int)($measures['bugs'] ?? 999);
+    $bugs = (int) ($measures['bugs'] ?? 999);
     $status = $sonar['qualityGate']['status'] ?? 'UNKNOWN';
-    echo sprintf("[4/4] SonarQube Quality Gate: %s | Bugs: %d (max %d) | Vulns: %s | Code Smells: %s\n",
-        $status, $bugs, $maxBugs, $measures['vulnerabilities'] ?? '?', $measures['code_smells'] ?? '?');
+    echo sprintf(
+        "[4/4] SonarQube Quality Gate: %s | Bugs: %d (max %d) | Vulns: %s | Code Smells: %s\n",
+        $status,
+        $bugs,
+        $maxBugs,
+        $measures['vulnerabilities'] ?? '?',
+        $measures['code_smells'] ?? '?'
+    );
     if ($status !== 'OK') {
         $failures[] = "SonarQube Quality Gate status is {$status}";
     }

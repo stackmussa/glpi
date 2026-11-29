@@ -1,0 +1,51 @@
+services:
+  app:
+    container_name: glpi-sqe-app
+    build:
+      context: ".docker/app"
+      args:
+        PHP_VERSION: "8.4"
+        HOST_USER_ID: "${HOST_USER_ID:-1000}"
+        HOST_GROUP_ID: "${HOST_GROUP_ID:-1000}"
+    restart: "unless-stopped"
+    volumes:
+      - ".:/var/www/glpi:rw"
+      - "sqe_custom_php_ini:/usr/local/etc/php/custom_conf.d/:rw"
+    ports:
+      - "127.0.0.1:${GLPI_SQE_PORT:-8080}:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - glpi_sqe_net
+
+  db:
+    container_name: glpi-sqe-db
+    image: "mariadb:11.8"
+    restart: "unless-stopped"
+    volumes:
+      - "sqe_db:/var/lib/mysql"
+    environment:
+      MARIADB_ROOT_PASSWORD: "${MARIADB_ROOT_PASSWORD}"
+      MARIADB_DATABASE: "${MARIADB_DATABASE}"
+      MARIADB_USER: "${MARIADB_USER}"
+      MARIADB_PASSWORD: "${MARIADB_PASSWORD}"
+    expose:
+      - "3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -u root -p$$MARIADB_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - glpi_sqe_net
+
+volumes:
+  sqe_db:
+    name: glpi_sqe_db
+  sqe_custom_php_ini:
+    name: glpi_sqe_custom_php_ini
+
+networks:
+  glpi_sqe_net:
+    name: glpi_sqe_net

@@ -39,7 +39,6 @@ namespace Glpi\Tests\Team\Unit;
 
 use CommonITILActor;
 use CommonITILObject;
-use ITILFollowup;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Ticket;
@@ -189,9 +188,7 @@ final class TicketBusinessRulesTest extends TestCase
         };
 
         $DB = new class ($userRightsByEntity) {
-            public function __construct(private array $rightsMap)
-            {
-            }
+            public function __construct(private array $rightsMap) {}
 
             public function isReplica(): bool
             {
@@ -246,9 +243,7 @@ final class TicketBusinessRulesTest extends TestCase
                 }
 
                 return new class ($matched) {
-                    public function __construct(private int $cpt)
-                    {
-                    }
+                    public function __construct(private int $cpt) {}
 
                     public function current(): array
                     {
