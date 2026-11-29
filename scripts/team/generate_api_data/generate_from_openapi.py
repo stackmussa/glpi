@@ -30,6 +30,7 @@ def generate_field_vectors(field_name: str, schema: dict, is_required: bool) -> 
 
     if is_required:
         ep["invalid"].append({"case": "missing_required", "value": None})
+    ep["invalid"].append({"case": "null_value", "value": None})
 
     if ftype == "integer":
         mn = schema.get("minimum")
@@ -68,6 +69,7 @@ def generate_field_vectors(field_name: str, schema: dict, is_required: bool) -> 
         if enum_vals:
             ep["valid"].extend({"case": f"enum_{v}", "value": v} for v in enum_vals)
             ep["invalid"].append({"case": "invalid_enum", "value": "__INVALID_ENUM__"})
+            ep["invalid"].append({"case": "empty_string", "value": ""})
         else:
             nominal = f"[SQE-TEST] {field_name} nominal"
             if min_len is not None and len(nominal) < min_len:
@@ -84,6 +86,8 @@ def generate_field_vectors(field_name: str, schema: dict, is_required: bool) -> 
                     {"point": "above_minLength", "length": min_len + 1, "value": "a" * (min_len + 1), "expected": "valid"},
                 ])
                 ep["invalid"].append({"case": "below_minLength", "value": below_val})
+            else:
+                ep["invalid"].append({"case": "empty_string", "value": ""})
 
             if max_len is not None:
                 bva.extend([

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: GLPI 12.0.2 Assistance / Tickets — SQE Scoped API Spec
-  version: 1.0.0
+  version: 1.1.0
   description: >
     Team-scoped OpenAPI 3.0.3 specification derived from GLPI 12.0.2
     ITILController and /api.php/v2.1/doc.json for Workflow 1 (Ticket Creation)
@@ -68,7 +68,7 @@ paths:
         '404':
           description: Ticket not found
     patch:
-      summary: Workflow 2 — Update Ticket assignment / status / urgency
+      summary: Workflow 2 — Update Ticket assignment / status / urgency / priority
       requestBody:
         required: true
         content:
@@ -86,6 +86,56 @@ paths:
           description: Forbidden (e.g., Self-Service role restriction)
         '404':
           description: Ticket not found
+  /Assistance/Ticket/{id}/TeamMember:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+    get:
+      summary: List Ticket team members
+      responses:
+        '200':
+          description: Team member list
+        '401':
+          description: Unauthenticated
+        '403':
+          description: Forbidden
+    post:
+      summary: Assign a team member to a Ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeamMemberAssign'
+      responses:
+        '201':
+          description: Team member added
+        '400':
+          description: Invalid parameters
+        '401':
+          description: Unauthenticated
+        '403':
+          description: Forbidden (requires ASSIGN right and non-closed ticket)
+    delete:
+      summary: Unassign / remove a team member from a Ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeamMemberAssign'
+      responses:
+        '200':
+          description: Team member removed
+        '400':
+          description: Invalid parameters
+        '403':
+          description: Forbidden
 components:
   securitySchemes:
     oauth2Password:
@@ -125,6 +175,15 @@ components:
           type: string
           minLength: 1
           maxLength: 255
+    TicketPathId:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
     TicketCreate:
       type: object
       required:
@@ -152,6 +211,14 @@ components:
     TicketUpdate:
       type: object
       properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        content:
+          type: string
+          minLength: 1
+          maxLength: 4000
         status:
           type: integer
           minimum: 1
@@ -172,3 +239,20 @@ components:
           minimum: 1
           maximum: 5
           enum: [1, 2, 3, 4, 5]
+    TeamMemberAssign:
+      type: object
+      required:
+        - type
+        - id
+        - role
+      properties:
+        type:
+          type: string
+          enum: [User, Group, Supplier]
+        id:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        role:
+          type: string
+          enum: [requester, assigned, observer]
