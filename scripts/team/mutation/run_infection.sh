@@ -1,4 +1,35 @@
 #!/usr/bin/env bash
+# ---------------------------------------------------------------------
+#
+# GLPI - Gestionnaire Libre de Parc Informatique
+#
+# http://glpi-project.org
+#
+# @copyright 2015-2026 Teclib' and contributors.
+# @copyright 2003-2014 by the INDEPNET Development Team.
+# @licence   https://www.gnu.org/licenses/gpl-3.0.html
+#
+# ---------------------------------------------------------------------
+#
+# LICENSE
+#
+# This file is part of GLPI.
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# ---------------------------------------------------------------------
+
 set -euo pipefail
 
 MODE="${1:-covered}"
@@ -55,14 +86,14 @@ if [ "${MODE}" = "survivors-sample" ]; then
         --with-uncovered \
         --no-progress -j 2 --show-mutations=40 \
         --logger-text=/var/www/glpi/tests/team/results/infection-survivors-sample.txt \
-        Ticket::canAssignToUser Ticket::ownItem Ticket::canReopen
+        Ticket::prepareInputForUpdate Ticket::canViewItem Ticket::canAssignToGroup
 else
     XDEBUG_MODE=off php -d memory_limit=1G -d opcache.enable_cli=1 .sqe-tools/infection.phar run \
         -c tests/team/infection.json5 \
         --coverage=/tmp/sqe-mut/tests/team/results/coverage-xml \
         --only-covering-test-cases \
         --no-progress -j 4 --show-mutations=max \
-        Ticket::canAssignToMe Ticket::canAssign Ticket::canRequesterUpdateItem CommonITILObject::isAllowedStatus CommonITILObject::getAllowedStatusArray CommonITILObject::computePriority
+        Ticket::canAssignToMe Ticket::canAssign Ticket::canAssignToUser Ticket::canRequesterUpdateItem Ticket::canUpdateItem Ticket::canUpdate Ticket::ownItem Ticket::canReopen Ticket::canDelete Ticket::canDeleteItem CommonITILObject::isAllowedStatus CommonITILObject::getAllowedStatusArray CommonITILObject::computePriority CommonITILObject::isNotSolved CommonITILObject::isSolved CommonITILObject::isClosed
     mkdir -p /var/www/glpi/tests/team/results
     cp /tmp/sqe-mut/tests/team/results/infection-report.txt /tmp/sqe-mut/tests/team/results/infection-summary.json /var/www/glpi/tests/team/results/
 fi

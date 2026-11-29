@@ -135,7 +135,7 @@ if (empty($clients)) {
 $key = new GLPIKey();
 $authDir = $root . '/tests/team/.auth';
 if (!is_dir($authDir)) {
-    mkdir($authDir, 0775, true);
+    mkdir($authDir, 0o775, true);
 }
 file_put_contents($authDir . '/oauth.local.json', json_encode([
     'client_id'     => $oauthClient->fields['identifier'],
@@ -156,7 +156,7 @@ if (empty($existingTickets)) {
         'urgency'            => 3,
         'impact'             => 3,
         'users_id_recipient' => $selfServiceId,
-        '_users_id_requester'=> [$selfServiceId],
+        '_users_id_requester' => [$selfServiceId],
         'entities_id'        => 0,
     ]);
 } else {
