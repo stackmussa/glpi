@@ -1,0 +1,98 @@
+name: SQE Quality Gate
+
+on:
+  pull_request:
+    branches: [sqe-final, sqe-mussa, main, 12.0/bugfixes]
+  workflow_dispatch:
+
+jobs:
+  unit-whitebox-and-mutation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: xdebug
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --no-progress
+      - name: Run Team PHPUnit Suite (BR-01..BR-04 & MC/DC) with Coverage XML & Clover
+        run: |
+          mkdir -p tests/team/results/coverage-xml
+          XDEBUG_MODE=coverage vendor/bin/phpunit -c tests/team/phpunit.team.xml \
+            --coverage-clover=tests/team/results/unit-clover.xml \
+            --coverage-xml=tests/team/results/coverage-xml \
+            --log-junit=tests/team/results/coverage-xml/junit.xml
+      - name: Run Custom Domain AST Mutators (Fail Unless All Killed)
+        run: |
+          php scripts/team/mutation/run_custom_mutators.php
+          php -r '$j=json_decode(file_get_contents("tests/team/results/custom-mutators.json"), true); if (($j["killed"] ?? 0) !== ($j["total"] ?? -1) || ($j["total"] ?? 0) < 4) { fwrite(STDERR, "Custom AST mutators failed\n"); exit(1); }'
+      - name: Run Infection Mutation Gate (--min-msi=80 --min-covered-msi=80)
+        run: |
+          wget -q https://github.com/infection/infection/releases/download/0.35.12/infection.phar -O infection.phar
+          XDEBUG_MODE=off php -d memory_limit=1G infection.phar run \
+            -c tests/team/infection.json5 \
+            --coverage=results/coverage-xml \
+            --only-covering-test-cases \
+            --min-msi=80 --min-covered-msi=80 --no-progress -j 2 \
+            Ticket::canAssignToMe Ticket::canAssign Ticket::canAssignToUser Ticket::canRequesterUpdateItem Ticket::canUpdateItem Ticket::canUpdate Ticket::ownItem Ticket::canReopen Ticket::canDelete Ticket::canDeleteItem CommonITILObject::isAllowedStatus CommonITILObject::getAllowedStatusArray CommonITILObject::computePriority CommonITILObject::isNotSolved CommonITILObject::isSolved CommonITILObject::isClosed
+      - name: Upload Unit & Mutation Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sqe-unit-mutation-reports
+          path: |
+            tests/team/results/unit-clover.xml
+            tests/team/results/custom-mutators.json
+            tests/team/results/infection-report.txt
+            tests/team/results/infection-summary.json
+
+  openapi-generator-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install PyYAML & Requests
+        run: pip install pyyaml requests jsonschema
+      - name: Validate OpenAPI Spec & Regenerate EP/BVA Vectors
+        run: python scripts/team/generate_api_data/generate_from_openapi.py --out tests/team/results/ci_generated_api_data.json
+      - name: Upload Generated OpenAPI Vectors
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sqe-openapi-vectors
+          path: tests/team/results/ci_generated_api_data.json
+
+  sonarqube-quality-gate:
+    needs: unit-whitebox-and-mutation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download Unit Coverage Artifact for SonarQube
+        uses: actions/download-artifact@v4
+        with:
+          name: sqe-unit-mutation-reports
+          path: tests/team/results
+      - name: Validate Required SonarQube Secrets (Explicit Failure If Unconfigured)
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        run: |
+          if [ -z "$SONAR_TOKEN" ] || [ -z "$SONAR_HOST_URL" ]; then
+            echo "::error::SonarQube Quality Gate cannot run because SONAR_TOKEN and/or SONAR_HOST_URL repository secrets are not configured. Configure both secrets on GitHub to enforce static analysis."
+            exit 1
+          fi
+      - name: Run SonarScanner & Wait for Quality Gate
+        uses: SonarSource/sonarqube-scan-action@v4
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
