@@ -3,8 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import lighthouse from '../../../.sqe-tools/lh/node_modules/lighthouse/core/index.js';
+import { loginAs, seedTicketId } from '../e2e/helpers.mjs';
+import { SCREENS } from './screens.mjs';
 
-const TEST_PASS = process.env.SQE_TEST_USER_PASSWORD || 'SqeTest!2026';
+const BASE_URL = process.env.GLPI_BASE_URL || 'http://127.0.0.1:8080';
 const RESULTS_DIR = path.resolve(process.cwd(), 'tests/team/results');
 const USER_DATA_DIR = path.resolve(process.cwd(), '.sqe-tools/lh-profile');
 
@@ -14,13 +16,19 @@ fs.mkdirSync(USER_DATA_DIR, { recursive: true });
 async function runLh(url, outFile) {
   const runnerResult = await lighthouse(url, {
     port: 9222,
-    output: 'json',
+    output: 'html',
     onlyCategories: ['accessibility', 'best-practices', 'seo'],
     disableStorageReset: true,
     formFactor: 'desktop',
     screenEmulation: { disabled: true },
   });
   const lhr = runnerResult.lhr;
+  // An expired session would silently audit the login page instead of the screen.
+  const landed = new URL(lhr.finalDisplayedUrl);
+  if (landed.pathname + landed.search !== new URL(url).pathname + new URL(url).search) {
+    throw new Error(`Lighthouse audited ${lhr.finalDisplayedUrl}, expected ${url}`);
+  }
+  fs.writeFileSync(path.join(RESULTS_DIR, outFile.replace('.json', '.html')), runnerResult.report, 'utf-8');
   fs.writeFileSync(path.join(RESULTS_DIR, outFile), JSON.stringify(lhr, null, 2), 'utf-8');
   const scores = {};
   for (const [k, v] of Object.entries(lhr.categories)) {
@@ -47,18 +55,11 @@ function startStaticServer() {
   });
 }
 
-async function loginAs(page, username, password) {
-  await page.goto('http://127.0.0.1:8080/index.php', { waitUntil: 'domcontentloaded', timeout: 120000 });
-  await page.locator('input[name="login_name"]').fill(username);
-  await page.locator('input[name="login_password"]').fill(password);
-  await page.locator('button[name="submit"]').click();
-  await page.waitForURL(/\/(Helpdesk|front\/central\.php|front\/ticket\.php)/, { timeout: 120000 });
-}
-
 (async () => {
   const { server, port } = await startStaticServer();
   const context = await chromium.launchPersistentContext(USER_DATA_DIR, {
     headless: true,
+    baseURL: BASE_URL,
     args: ['--remote-debugging-port=9222'],
   });
   try {
@@ -66,22 +67,17 @@ async function loginAs(page, username, password) {
     await runLh(`http://127.0.0.1:${port}/before.html`, 'lighthouse-team-before.json');
     await runLh(`http://127.0.0.1:${port}/after.html`, 'lighthouse-team-after.json');
 
-    // 2. WF1: Self-Service /Form/Render/1
-    const p1 = await context.newPage();
-    await loginAs(p1, 'sqe_selfservice', TEST_PASS);
-    await p1.goto('http://127.0.0.1:8080/Form/Render/1', { waitUntil: 'domcontentloaded', timeout: 120000 });
-    await p1.locator('input[name="answers_6"]').waitFor({ state: 'visible', timeout: 90000 });
-    await p1.close();
-    await runLh('http://127.0.0.1:8080/Form/Render/1', 'lighthouse-wf1.json');
-
-    // 3. WF2: Technician /front/ticket.php
-    await context.clearCookies();
-    const p2 = await context.newPage();
-    await loginAs(p2, 'sqe_technician', TEST_PASS);
-    await p2.goto('http://127.0.0.1:8080/front/ticket.php', { waitUntil: 'domcontentloaded', timeout: 120000 });
-    await p2.locator('main').waitFor({ state: 'visible', timeout: 90000 });
-    await p2.close();
-    await runLh('http://127.0.0.1:8080/front/ticket.php', 'lighthouse-wf2.json');
+    // 2. Every key screen, audited while logged in as the role that uses it
+    const ticket = await seedTicketId();
+    for (const screen of SCREENS) {
+      await context.clearCookies();
+      const page = await context.newPage();
+      await loginAs(page, screen.role);
+      await page.goto(screen.path(ticket), { waitUntil: 'load', timeout: 120000 });
+      await page.locator(screen.ready).first().waitFor({ state: 'attached', timeout: 90000 });
+      await page.close();
+      await runLh(`${BASE_URL}${screen.path(ticket)}`, `lighthouse-${screen.key}.json`);
+    }
   } finally {
     await context.close();
     server.close();
