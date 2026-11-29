@@ -1,0 +1,14 @@
+test_failed_create_and_update_recover_without_duplicates (__main__.TestControlledRecovery.test_failed_create_and_update_recover_without_duplicates) ... 
+[observed] create during fault: http=503, matching_tickets=0
+
+[observed] create retry: http=201, ticket_id=1714, matching_tickets=1
+
+[observed] update during fault: http=503, status=1
+
+[observed] update retry: http=200, status=2, matching_tickets=1
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.318s
+
+OK

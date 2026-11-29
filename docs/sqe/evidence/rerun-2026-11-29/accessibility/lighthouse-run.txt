@@ -1,0 +1,7 @@
+lighthouse-team-before.json (http://127.0.0.1:46005/before.html) -> scores: {"accessibility":72,"best-practices":100,"seo":82} failedAudits: 5
+lighthouse-team-after.json (http://127.0.0.1:46005/after.html) -> scores: {"accessibility":100,"best-practices":100,"seo":82} failedAudits: 2
+lighthouse-wf1-portal.json (http://127.0.0.1:8080/Helpdesk) -> scores: {"accessibility":94,"best-practices":100,"seo":40} failedAudits: 5
+lighthouse-wf1.json (http://127.0.0.1:8080/Form/Render/1) -> scores: {"accessibility":87,"best-practices":100,"seo":40} failedAudits: 7
+lighthouse-wf1-ticket.json (http://127.0.0.1:8080/front/ticket.form.php?id=1713) -> scores: {"accessibility":96,"best-practices":100,"seo":40} failedAudits: 4
+lighthouse-wf2.json (http://127.0.0.1:8080/front/ticket.php) -> scores: {"accessibility":87,"best-practices":100,"seo":40} failedAudits: 7
+lighthouse-wf2-ticket.json (http://127.0.0.1:8080/front/ticket.form.php?id=1713) -> scores: {"accessibility":73,"best-practices":100,"seo":40} failedAudits: 10

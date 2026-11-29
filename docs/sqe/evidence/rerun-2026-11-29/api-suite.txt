@@ -1,0 +1,31 @@
+test_01_auth_token_equivalence_partitions (__main__.TestTicketWorkflowsAPI.test_01_auth_token_equivalence_partitions)
+TokenRequest EP: valid roles pass (200); invalid password/user/client/grant/missing/null fail. ... ok
+test_02_unauthenticated_and_invalid_token_rejected (__main__.TestTicketWorkflowsAPI.test_02_unauthenticated_and_invalid_token_rejected)
+Missing, empty, or invalid Bearer token must be rejected with HTTP 401. ... ok
+test_03_workflow1_create_and_workflow2_shared_read_update (__main__.TestTicketWorkflowsAPI.test_03_workflow1_create_and_workflow2_shared_read_update)
+FR-01, FR-02, FR-04, FR-05, FR-07: Self-Service create, Technician read & update same ID. ... ok
+test_04_ticket_create_name_content_ep_and_3pt_bva (__main__.TestTicketWorkflowsAPI.test_04_ticket_create_name_content_ep_and_3pt_bva)
+EP & 3-point BVA for name (1,2,254,255,256) and content, plus null/wrong-type/malformed JSON. ... ok
+test_05_urgency_and_impact_3pt_bva_and_ep (__main__.TestTicketWorkflowsAPI.test_05_urgency_and_impact_3pt_bva_and_ep)
+FR-03, BR-01: 3-point BVA (0,1,2,4,5,6) for urgency & impact; out-of-range 0/6 clamp to 3 (DEF-API-01). ... ok
+test_06_full_state_transitions_and_closed_assignment_lock (__main__.TestTicketWorkflowsAPI.test_06_full_state_transitions_and_closed_assignment_lock)
+FR-07, BR-03: Valid status chain 1->2->3->4->5->6 persisted; CLOSED (6) blocks /TeamMember (403). ... ok
+test_07_decision_table_priority_and_role_permissions (__main__.TestTicketWorkflowsAPI.test_07_decision_table_priority_and_role_permissions)
+Decision-table verification for BR-01/BR-04 priority recomputation & role-access matrix. ... ok
+test_08_technician_assignment_and_reassignment (__main__.TestTicketWorkflowsAPI.test_08_technician_assignment_and_reassignment)
+FR-06, FR-08, BR-02: Role checks + Supervisor assigns Technician then reassigns via /TeamMember. ... ok
+test_09_path_id_bva_and_exception_handling (__main__.TestTicketWorkflowsAPI.test_09_path_id_bva_and_exception_handling)
+Path {id} EP/BVA: 0, -1, non-existent 999999999, and non-integer 'abc' return 4xx errors. ... ok
+test_10_idempotency_and_duplicate_request_behavior (__main__.TestTicketWorkflowsAPI.test_10_idempotency_and_duplicate_request_behavior)
+Repeated GET/PATCH are idempotent; repeated POST creates distinct ticket IDs. ... ok
+test_11_invalid_status_transition_rejected_and_unchanged (__main__.TestTicketWorkflowsAPI.test_11_invalid_status_transition_rejected_and_unchanged)
+BR-03 / DEF-API-03: GLPI 12.0.2 HL API accepts invalid status=99 with HTTP 200 (known Critical defect). ... expected failure
+test_12_missing_required_fields_rejected (__main__.TestTicketWorkflowsAPI.test_12_missing_required_fields_rejected)
+EP missing_required / empty / null / DEF-API-04: GLPI 12.0.2 HL API accepts missing/empty/null name/content (HTTP 201). ... expected failure
+test_13_wrong_type_urgency_impact_crashes_500 (__main__.TestTicketWorkflowsAPI.test_13_wrong_type_urgency_impact_crashes_500)
+EP wrong_type / DEF-API-05: Passing non-integer string for urgency/impact causes HTTP 500 instead of 400. ... expected failure
+
+----------------------------------------------------------------------
+Ran 13 tests in 36.854s
+
+OK (expected failures=3)

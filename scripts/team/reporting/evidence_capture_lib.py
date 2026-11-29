@@ -3,9 +3,9 @@
 Evidence Screenshot Helpers:
 1. prepend_notepad_banner(raw_png_path, out_png_path):
    Places glpi/screenshot_notepad.png cleanly at the top (0px overlap) above raw_png_path.
-2. render_terminal_capture(title, subtitle, command_line, body_text, out_png_path, width=1280):
-   Renders genuine captured stdout/log/JSON execution output into an authentic dark-console PNG
-   via Chromium/Playwright OR Pillow monospace renderer, then prepends the notepad banner cleanly.
+2. render_log_to_raw_and_final(header_label, command_line, output_text, raw_out, final_out):
+   Draws captured output text onto a dark PNG with Pillow, labels it as a rendered image
+   (it is not a terminal screenshot), then prepends the notepad banner.
 """
 from __future__ import annotations
 
@@ -45,6 +45,7 @@ def _load_mono_font(size: int = 16) -> ImageFont.FreeTypeFont | ImageFont.ImageF
         r"C:\Windows\Fonts\consola.ttf",
         r"C:\Windows\Fonts\lucon.ttf",
         r"C:\Windows\Fonts\cour.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
     ]
     for c in candidates:
         if Path(c).exists():
@@ -65,7 +66,8 @@ def render_log_to_raw_and_final(
     font_body = _load_mono_font(14)
 
     lines: list[tuple[str, tuple[int, int, int]]] = [
-        (f"PS E:\\S5\\SQE\\Project\\glpi> {command_line}", (125, 211, 252)),
+        ("Image rendered by evidence_capture_lib.py from captured text. Not a terminal screenshot.", (148, 163, 184)),
+        (f"Source: {command_line}"[:126], (125, 211, 252)),
         ("-" * 118, (71, 85, 105)),
     ]
     max_chars = 126

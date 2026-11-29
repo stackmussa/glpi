@@ -1,0 +1,17 @@
+test_01_workflow1_create_and_workflow2_shared_read_update (__main__.TestTicketWorkflowsAPI.test_01_workflow1_create_and_workflow2_shared_read_update)
+FR-01, FR-02, FR-04, FR-05, FR-07: Create via Self-Service, read & update same ID via Technician. ... ok
+test_02_urgency_3point_bva_from_openapi (__main__.TestTicketWorkflowsAPI.test_02_urgency_3point_bva_from_openapi)
+FR-03, BR-01: 3-point BVA urgency (0, 1, 2, 4, 5, 6); out-of-range defaults to 3 (DEF-API-01). ... ok
+test_03_self_service_cannot_transition_status_and_state_unchanged (__main__.TestTicketWorkflowsAPI.test_03_self_service_cannot_transition_status_and_state_unchanged)
+FR-08, BR-03, BR-04: Self-Service PATCH fails (500 DEF-API-02) and persisted state is unchanged. ... ok
+test_04_invalid_status_transition_rejected_and_unchanged (__main__.TestTicketWorkflowsAPI.test_04_invalid_status_transition_rejected_and_unchanged)
+BR-03 / DEF-API-03: GLPI 12.0.2 HL API accepts invalid status=99 with HTTP 200 (known defect). ... expected failure
+test_05_repeated_patch_idempotent_no_duplicate_tickets (__main__.TestTicketWorkflowsAPI.test_05_repeated_patch_idempotent_no_duplicate_tickets)
+Repeated PATCH to status=2 is idempotent and does not create duplicate tickets. ... ok
+test_06_missing_required_fields_rejected (__main__.TestTicketWorkflowsAPI.test_06_missing_required_fields_rejected)
+EP missing_required / DEF-API-04: GLPI 12.0.2 HL API accepts POST without name/content (HTTP 201). ... expected failure
+
+----------------------------------------------------------------------
+Ran 6 tests in 13.102s
+
+OK (expected failures=2)

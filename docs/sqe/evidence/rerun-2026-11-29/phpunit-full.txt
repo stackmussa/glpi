@@ -1,0 +1,58 @@
+PHPUnit 12.5.42 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.4.28
+Configuration: /var/www/glpi/tests/team/phpunit.team.xml
+
+..............................................                    46 / 46 (100%)
+
+Time: 00:00.135, Memory: 40.50 MB
+
+Ticket Business Rules (Glpi\Tests\Team\Unit\TicketBusinessRules)
+ ✔ Compute priority matrix and fallback
+ ✔ Can assign to me truth table with deleted_blocks_even_with_steal
+ ✔ Can assign to me truth table with closed_blocks_steal_when_assigned
+ ✔ Can assign to me truth table with closed_blocks_even_with_steal
+ ✔ Can assign to me truth table with open_no_rights_when_assigned
+ ✔ Can assign to me truth table with open_no_rights_unassigned
+ ✔ Can assign to me truth table with open_own_fails_when_assigned
+ ✔ Can assign to me truth table with open_own_when_unassigned
+ ✔ Can assign to me truth table with open_steal_when_assigned
+ ✔ Can assign to user with deleted_blocks
+ ✔ Can assign to user with closed_blocks
+ ✔ Can assign to user with missing_entity_defaults_to_zero_steal
+ ✔ Can assign to user with missing_entity_defaults_to_zero_denied_if_only_entity1_has_right
+ ✔ Can assign to user with explicit_entity5_right_only
+ ✔ Can assign to user with steal_without_own_when_assigned
+ ✔ Can assign to user with own_when_unassigned
+ ✔ Can assign to user with own_fails_when_assigned
+ ✔ Can assign to user with no_rights_when_unassigned
+ ✔ Is allowed status and allowed status array
+ ✔ Can assign checks deleted closed and right
+ ✔ Own item checks right and assigned actor
+ ✔ Can reopen with allow_both_incoming_and_assigned
+ ✔ Can reopen with allow_incoming_only
+ ✔ Can reopen with allow_assigned_only
+ ✔ Can reopen with deny_when_both_reopen_targets_blocked
+ ✔ Can reopen with deny_when_not_closed_status
+ ✔ Can reopen with deny_without_followup_create_right
+ ✔ Can requester update item with unrelated_user_denied
+ ✔ Can requester update item with requester_open_no_items
+ ✔ Can requester update item with recipient_open_no_items
+ ✔ Can requester update item with requester_and_recipient_open
+ ✔ Can requester update item with solved_ticket_denied
+ ✔ Can requester update item with closed_ticket_denied
+ ✔ Can requester update item with has_followup_denied
+ ✔ Can requester update item with has_task_denied
+ ✔ Can update and can update item with entity_denied
+ ✔ Can update and can update item with requester_allowed_helpdesk
+ ✔ Can update and can update item with helpdesk_blocked_after_fup
+ ✔ Can update and can update item with helpdesk_blocked_even_with_update
+ ✔ Can update and can update item with central_without_update_or_own
+ ✔ Can update and can update item with central_has_assign_not_update_or_own
+ ✔ Can update and can update item with central_via_own_item
+ ✔ Can update and can update item with central_via_global_update
+ ✔ Can update and can update item with central_via_update_and_own
+ ✔ Can update helpdesk right
+ ✔ Can delete and can delete item
+
+OK (46 tests, 97 assertions)

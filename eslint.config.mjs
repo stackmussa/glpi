@@ -151,6 +151,25 @@ export default [
         }
     },
     {
+        // SQE team test and tooling scripts are ES modules run by Node or k6
+        files: ["tests/team/**/*.mjs", "scripts/team/**/*.mjs", "performance/k6/**/*.js"],
+        languageOptions: {
+            sourceType: "module",
+            globals: {...globals.node, __ENV: "readonly", __VU: "readonly", __ITER: "readonly"}
+        },
+        rules: {
+            "no-console": "off",
+            "indent": ["error", 2, {"SwitchCase": 1}]
+        }
+    },
+    {
+        // Interpolations inside its HTML template are indented to match the markup
+        files: ["scripts/team/reporting/build_final_report.mjs"],
+        rules: {
+            "indent": "off"
+        }
+    },
+    {
         // Config files
         "files": ["eslint.config.mjs", ".stylelintrc.js", ".webpack.config.js", ".vue.webpack.config.js"],
         "languageOptions": {
