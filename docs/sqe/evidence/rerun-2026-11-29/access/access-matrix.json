@@ -1,0 +1,137 @@
+[
+  {
+    "id": "ACC-01",
+    "role": "Self-Service",
+    "action": "Open ticket creation form",
+    "expected": "HTTP 200",
+    "observed": "HTTP 200",
+    "result": "PASS",
+    "evidence": "ACC-01.png"
+  },
+  {
+    "id": "ACC-02",
+    "role": "Self-Service",
+    "action": "Open own ticket",
+    "expected": "HTTP 200",
+    "observed": "HTTP 200",
+    "result": "PASS",
+    "evidence": "ACC-02.png"
+  },
+  {
+    "id": "ACC-03",
+    "role": "Self-Service",
+    "action": "Open another user's ticket",
+    "expected": "HTTP 403",
+    "observed": "HTTP 403",
+    "result": "PASS",
+    "evidence": "ACC-03.png"
+  },
+  {
+    "id": "ACC-04",
+    "role": "Self-Service",
+    "action": "Open global configuration",
+    "expected": "HTTP 403",
+    "observed": "HTTP 403",
+    "result": "PASS",
+    "evidence": "ACC-04.png"
+  },
+  {
+    "id": "ACC-05",
+    "role": "Self-Service",
+    "action": "Status control on own ticket",
+    "expected": "absent",
+    "observed": "absent",
+    "result": "PASS",
+    "evidence": "ACC-05.png"
+  },
+  {
+    "id": "ACC-06",
+    "role": "Technician",
+    "action": "Open central ticket list",
+    "expected": "HTTP 200",
+    "observed": "HTTP 200",
+    "result": "PASS",
+    "evidence": "ACC-06.png"
+  },
+  {
+    "id": "ACC-07",
+    "role": "Technician",
+    "action": "Change status New to Processing",
+    "expected": "persisted status 2",
+    "observed": "persisted status 2",
+    "result": "PASS",
+    "evidence": "ACC-07.png"
+  },
+  {
+    "id": "ACC-08",
+    "role": "Technician",
+    "action": "Edit assigned technician (profile lacks ASSIGN)",
+    "expected": "disabled",
+    "observed": "disabled",
+    "result": "PASS",
+    "evidence": "ACC-08.png"
+  },
+  {
+    "id": "ACC-09",
+    "role": "Technician",
+    "action": "Open global configuration",
+    "expected": "HTTP 403",
+    "observed": "HTTP 403",
+    "result": "PASS",
+    "evidence": "ACC-09.png"
+  },
+  {
+    "id": "ACC-10",
+    "role": "Unauthenticated",
+    "action": "Open central ticket list",
+    "expected": "login required",
+    "observed": "login required",
+    "result": "PASS",
+    "evidence": "ACC-10.png"
+  },
+  {
+    "id": "ACC-11",
+    "role": "Unauthenticated",
+    "action": "Open a ticket by id",
+    "expected": "login required",
+    "observed": "login required",
+    "result": "PASS",
+    "evidence": "ACC-11.png"
+  },
+  {
+    "id": "ACC-12",
+    "role": "Supervisor",
+    "action": "Open central ticket list",
+    "expected": "HTTP 200",
+    "observed": "HTTP 200",
+    "result": "PASS",
+    "evidence": "ACC-12.png"
+  },
+  {
+    "id": "ACC-13",
+    "role": "Supervisor",
+    "action": "Edit assigned technician (profile has ASSIGN)",
+    "expected": "enabled",
+    "observed": "enabled",
+    "result": "PASS",
+    "evidence": "ACC-13.png"
+  },
+  {
+    "id": "ACC-14",
+    "role": "Supervisor",
+    "action": "Assign the technician to the ticket and save",
+    "expected": "technician assigned",
+    "observed": "technician assigned",
+    "result": "PASS",
+    "evidence": "ACC-14.png"
+  },
+  {
+    "id": "ACC-15",
+    "role": "Supervisor",
+    "action": "Open global configuration",
+    "expected": "HTTP 403",
+    "observed": "HTTP 403",
+    "result": "PASS",
+    "evidence": "ACC-15.png"
+  }
+]

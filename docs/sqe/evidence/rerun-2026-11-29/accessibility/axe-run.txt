@@ -1,0 +1,18 @@
+
+Running 6 tests using 1 worker
+
+Team form before: 5 violations -> color-contrast, label, landmark-one-main, page-has-heading-one, region
+Team form after: 0 violations -> 
+  ✓  1 tests/team/accessibility/a11y-fix-verify.spec.mjs:9:1 › Verify before-vs-after accessibility fix on team-owned HTML form (2.3s)
+wf1-portal: 2 violations -> color-contrast, link-in-text-block
+  ✓  2 tests/team/accessibility/a11y-scan.spec.mjs:11:3 › axe full scan: wf1-portal (13.0s)
+wf1: 5 violations -> aria-allowed-role, aria-input-field-name, color-contrast, heading-order, label
+  ✓  3 tests/team/accessibility/a11y-scan.spec.mjs:11:3 › axe full scan: wf1 (10.7s)
+wf1-ticket: 1 violations -> color-contrast
+  ✓  4 tests/team/accessibility/a11y-scan.spec.mjs:11:3 › axe full scan: wf1-ticket (9.2s)
+wf2: 4 violations -> accesskeys, color-contrast, link-name, page-has-heading-one
+  ✓  5 tests/team/accessibility/a11y-scan.spec.mjs:11:3 › axe full scan: wf2 (10.3s)
+wf2-ticket: 8 violations -> accesskeys, aria-allowed-attr, aria-allowed-role, aria-input-field-name, aria-valid-attr-value, button-name, color-contrast, landmark-unique
+  ✓  6 tests/team/accessibility/a11y-scan.spec.mjs:11:3 › axe full scan: wf2-ticket (13.3s)
+
+  6 passed (1.0m)

@@ -1,0 +1,162 @@
+{
+  "url": "http://127.0.0.1:8080/Helpdesk",
+  "useCases": "UC-01, UC-02",
+  "violations": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "tags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT",
+        "RGAAv4",
+        "RGAA-3.2.1"
+      ],
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/color-contrast?application=playwright",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "fgColor": "#606f91",
+                "bgColor": "#bad65c",
+                "contrastRatio": 3.07,
+                "fontSize": "12.0pt (16px)",
+                "fontWeight": "normal",
+                "messageKey": null,
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [
+                {
+                  "html": "<span class=\"avatar  rounded \" style=\" background-color: #bad65c; aspect-ratio: 1;\">\n                  SS\n         </span>",
+                  "target": [
+                    ".ms-md-4 > .btn-group > .order-md-last.user-menu.navbar-nav > .nav-item.dropdown > .lh-1.p-1.border-0 > .avatar.rounded"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "Element has insufficient color contrast of 3.07 (foreground color: #606f91, background color: #bad65c, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<span class=\"avatar  rounded \" style=\" background-color: #bad65c; aspect-ratio: 1;\">\n                  SS\n         </span>",
+          "target": [
+            ".ms-md-4 > .btn-group > .order-md-last.user-menu.navbar-nav > .nav-item.dropdown > .lh-1.p-1.border-0 > .avatar.rounded"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.07 (foreground color: #606f91, background color: #bad65c, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "fgColor": "#ffffff",
+                "bgColor": "#059669",
+                "contrastRatio": 3.76,
+                "fontSize": "9.8pt (13px)",
+                "fontWeight": "normal",
+                "messageKey": null,
+                "expectedContrastRatio": "4.5:1"
+              },
+              "relatedNodes": [
+                {
+                  "html": "<span class=\"sf-toolbar-status sf-toolbar-status-green\">200</span>",
+                  "target": [
+                    ".sf-toolbar-icon > .sf-toolbar-status-green.sf-toolbar-status"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "Element has insufficient color contrast of 3.76 (foreground color: #ffffff, background color: #059669, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<span class=\"sf-toolbar-status sf-toolbar-status-green\">200</span>",
+          "target": [
+            ".sf-toolbar-icon > .sf-toolbar-status-green.sf-toolbar-status"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.76 (foreground color: #ffffff, background color: #059669, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+        }
+      ]
+    },
+    {
+      "id": "link-in-text-block",
+      "impact": "serious",
+      "tags": [
+        "cat.color",
+        "wcag2a",
+        "wcag141",
+        "TTv5",
+        "TT13.a",
+        "EN-301-549",
+        "EN-9.1.4.1",
+        "RGAAv4",
+        "RGAA-10.6.1"
+      ],
+      "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+      "help": "Links must be distinguishable without relying on color",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.13/link-in-text-block?application=playwright",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "link-in-text-block",
+              "data": {
+                "messageKey": "fgContrast",
+                "contrastRatio": 1.43,
+                "requiredContrastRatio": 3,
+                "nodeColor": "#3a5693",
+                "parentColor": "#374151"
+              },
+              "relatedNodes": [
+                {
+                  "html": "<td data-searchopt-content-id=\"1\" valign=\"top\">",
+                  "target": [
+                    "tr:nth-child(2) > td[data-searchopt-content-id=\"1\"][valign=\"top\"]"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "The link has insufficient color contrast of 1.43:1 with the surrounding text. (Minimum contrast is 3:1, link text: #3a5693, surrounding text: #374151)"
+            },
+            {
+              "id": "link-in-text-block-style",
+              "data": null,
+              "relatedNodes": [
+                {
+                  "html": "<td data-searchopt-content-id=\"1\" valign=\"top\">",
+                  "target": [
+                    "tr:nth-child(2) > td[data-searchopt-content-id=\"1\"][valign=\"top\"]"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "The link has no styling (such as underline) to distinguish it from the surrounding text"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<a id=\"Ticket1679\" href=\"/front/ticket.form.php?id=1679\" data-hasqtip=\"1\"> (1679)</a>",
+          "target": [
+            "#Ticket1679"
+          ],
+          "failureSummary": "Fix any of the following:\n  The link has insufficient color contrast of 1.43:1 with the surrounding text. (Minimum contrast is 3:1, link text: #3a5693, surrounding text: #374151)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
+        }
+      ]
+    }
+  ],
+  "passes": 49
+}
