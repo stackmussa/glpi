@@ -21,21 +21,30 @@ public function canAssignToMe()
 }
 ```
 
-```mermaid
-flowchart TD
-    N1["Entry: canAssignToMe()"] --> D1{"D1: isDeletedOrClosed()?"}
-    D1 -->|True| N2["Return false"]
-    D1 -->|False| D2{"D2: haveRight(STEAL)?"}
-    D2 -->|True| N3["Return true"]
-    D2 -->|False| D3{"D3: haveRight(OWN)?"}
-    D3 -->|False| N4["Return false"]
-    D3 -->|True| D4{"D4: countUsers(ASSIGN) == 0?"}
-    D4 -->|True| N3
-    D4 -->|False| N4
-    N2 --> N5["Exit"]
-    N3 --> N5
-    N4 --> N5
-```
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" style="max-width:620px;width:100%;height:auto;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;margin:8px 0;">
+  <defs><marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/></marker></defs>
+  <rect x="210" y="12" width="180" height="32" rx="6" fill="#e2e8f0" stroke="#334155"/><text x="300" y="32" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" font-weight="600" fill="#0f172a">N1: Entry canAssignToMe()</text>
+  <polygon points="300,64 415,92 300,120 185,92" fill="#eff6ff" stroke="#1d4ed8"/><text x="300" y="96" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#0f172a">D1: isDeletedOrClosed()?</text>
+  <rect x="470" y="76" width="120" height="32" rx="6" fill="#fee2e2" stroke="#b91c1c"/><text x="530" y="96" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" fill="#7f1d1d">N2: Return false</text>
+  <polygon points="300,142 415,170 300,198 185,170" fill="#eff6ff" stroke="#1d4ed8"/><text x="300" y="174" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#0f172a">D2: haveRight(STEAL)?</text>
+  <rect x="45" y="218" width="120" height="32" rx="6" fill="#dcfce7" stroke="#15803d"/><text x="105" y="238" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" fill="#14532d">N3: Return true</text>
+  <polygon points="300,220 415,248 300,276 185,248" fill="#eff6ff" stroke="#1d4ed8"/><text x="300" y="252" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10.5" fill="#0f172a">D3: haveRight(OWN)?</text>
+  <polygon points="300,298 425,326 300,354 175,326" fill="#eff6ff" stroke="#1d4ed8"/><text x="300" y="330" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10" fill="#0f172a">D4: countUsers(ASSIGN)==0?</text>
+  <rect x="470" y="232" width="120" height="32" rx="6" fill="#fee2e2" stroke="#b91c1c"/><text x="530" y="252" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" fill="#7f1d1d">N4: Return false</text>
+  <rect x="255" y="378" width="90" height="28" rx="6" fill="#e2e8f0" stroke="#334155"/><text x="300" y="396" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" font-weight="600" fill="#0f172a">N5: Exit</text>
+  <line x1="300" y1="44" x2="300" y2="64" stroke="#334155" stroke-width="1.3" marker-end="url(#arr1)"/>
+  <line x1="415" y1="92" x2="470" y2="92" stroke="#334155" stroke-width="1.3" marker-end="url(#arr1)"/><text x="442" y="86" text-anchor="middle" font-size="9.5" fill="#b91c1c">True</text>
+  <line x1="300" y1="120" x2="300" y2="142" stroke="#334155" stroke-width="1.3" marker-end="url(#arr1)"/><text x="318" y="134" font-size="9.5" fill="#15803d">False</text>
+  <path d="M 185 170 L 105 170 L 105 218" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#arr1)"/><text x="145" y="164" font-size="9.5" fill="#15803d">True</text>
+  <line x1="300" y1="198" x2="300" y2="220" stroke="#334155" stroke-width="1.3" marker-end="url(#arr1)"/><text x="318" y="212" font-size="9.5" fill="#b91c1c">False</text>
+  <line x1="415" y1="248" x2="470" y2="248" stroke="#334155" stroke-width="1.3" marker-end="url(#arr1)"/><text x="442" y="242" text-anchor="middle" font-size="9.5" fill="#b91c1c">False</text>
+  <line x1="300" y1="276" x2="300" y2="298" stroke="#334155" stroke-width="1.3" marker-end="url(#arr1)"/><text x="318" y="290" font-size="9.5" fill="#15803d">True</text>
+  <path d="M 175 326 L 105 326 L 105 250" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#arr1)"/><text x="140" y="320" font-size="9.5" fill="#15803d">True</text>
+  <path d="M 425 326 L 530 326 L 530 264" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#arr1)"/><text x="476" y="320" font-size="9.5" fill="#b91c1c">False</text>
+  <path d="M 590 92 L 615 92 L 615 392 L 345 392" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#arr1)"/>
+  <path d="M 105 250 L 60 250 L 60 392 L 255 392" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#arr1)"/>
+  <path d="M 530 264 L 530 392 L 345 392" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#arr1)"/>
+</svg>
 
 - **Nodes (`N`):** `9` (`N1, D1, D2, D3, D4, N2, N3, N4, N5`)
 - **Edges (`E`):** `12` (`N1->D1, D1->N2, D1->D2, D2->N3, D2->D3, D3->N4, D3->D4, D4->N3, D4->N4, N2->N5, N3->N5, N4->N5`)
@@ -59,24 +68,34 @@ public function canRequesterUpdateItem()
 }
 ```
 
-```mermaid
-flowchart TD
-    E0["Entry: canRequesterUpdateItem()"] --> C1{"C1: isUser(REQUESTER)?"}
-    C1 -->|True| C3{"C3: status != SOLVED?"}
-    C1 -->|False| C2{"C2: recipient === uid?"}
-    C2 -->|True| C3
-    C2 -->|False| RF["Return false"]
-    C3 -->|True| C4{"C4: status != CLOSED?"}
-    C3 -->|False| RF
-    C4 -->|True| C5{"C5: numberOfFollowups == 0?"}
-    C4 -->|False| RF
-    C5 -->|True| C6{"C6: numberOfTasks == 0?"}
-    C5 -->|False| RF
-    C6 -->|True| RT["Return true"]
-    C6 -->|False| RF
-    RT --> EX["Exit"]
-    RF --> EX
-```
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" style="max-width:620px;width:100%;height:auto;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;margin:8px 0;">
+  <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/></marker></defs>
+  <rect x="155" y="10" width="230" height="30" rx="6" fill="#e2e8f0" stroke="#334155"/><text x="270" y="29" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" font-weight="600" fill="#0f172a">E0: Entry canRequesterUpdateItem()</text>
+  <polygon points="270,56 385,82 270,108 155,82" fill="#eff6ff" stroke="#1d4ed8"/><text x="270" y="86" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10" fill="#0f172a">C1: isUser(REQUESTER)?</text>
+  <polygon points="105,126 215,152 105,178 -5,152" transform="translate(15,0)" fill="#eff6ff" stroke="#1d4ed8"/><text x="120" y="156" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10" fill="#0f172a">C2: recipient === uid?</text>
+  <polygon points="270,196 385,222 270,248 155,222" fill="#eff6ff" stroke="#1d4ed8"/><text x="270" y="226" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10" fill="#0f172a">C3: status != SOLVED?</text>
+  <polygon points="270,264 385,290 270,316 155,290" fill="#eff6ff" stroke="#1d4ed8"/><text x="270" y="294" text-anchor="middle" font-family="Segoe UI,Arial" font-size="10" fill="#0f172a">C4: status != CLOSED?</text>
+  <polygon points="270,332 395,358 270,384 145,358" fill="#eff6ff" stroke="#1d4ed8"/><text x="270" y="362" text-anchor="middle" font-family="Segoe UI,Arial" font-size="9.5" fill="#0f172a">C5: numberOfFollowups()==0?</text>
+  <polygon points="270,400 390,426 270,452 150,426" fill="#eff6ff" stroke="#1d4ed8"/><text x="270" y="430" text-anchor="middle" font-family="Segoe UI,Arial" font-size="9.5" fill="#0f172a">C6: numberOfTasks()==0?</text>
+  <rect x="470" y="280" width="125" height="32" rx="6" fill="#fee2e2" stroke="#b91c1c"/><text x="532" y="300" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" fill="#7f1d1d">RF: Return false</text>
+  <rect x="20" y="468" width="125" height="32" rx="6" fill="#dcfce7" stroke="#15803d"/><text x="82" y="488" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" fill="#14532d">RT: Return true</text>
+  <rect x="290" y="472" width="90" height="28" rx="6" fill="#e2e8f0" stroke="#334155"/><text x="335" y="490" text-anchor="middle" font-family="Segoe UI,Arial" font-size="11" font-weight="600" fill="#0f172a">EX: Exit</text>
+  <line x1="270" y1="40" x2="270" y2="56" stroke="#334155" stroke-width="1.2" marker-end="url(#arr2)"/>
+  <line x1="270" y1="108" x2="270" y2="196" stroke="#334155" stroke-width="1.2" marker-end="url(#arr2)"/><text x="282" y="152" font-size="9.5" fill="#15803d">True</text>
+  <path d="M 155 82 L 120 82 L 120 126" fill="none" stroke="#334155" stroke-width="1.2" marker-end="url(#arr2)"/><text x="136" y="76" font-size="9.5" fill="#b91c1c">False</text>
+  <path d="M 120 178 L 120 222 L 155 222" fill="none" stroke="#334155" stroke-width="1.2" marker-end="url(#arr2)"/><text x="132" y="216" font-size="9.5" fill="#15803d">True</text>
+  <path d="M 230 152 L 532 152 L 532 280" fill="none" stroke="#334155" stroke-width="1.2" marker-end="url(#arr2)"/><text x="395" y="146" font-size="9.5" fill="#b91c1c">False</text>
+  <line x1="270" y1="248" x2="270" y2="264" stroke="#334155" stroke-width="1.2" marker-end="url(#arr2)"/><text x="282" y="260" font-size="9" fill="#15803d">True</text>
+  <path d="M 385 222 L 532 222 L 532 280" fill="none" stroke="#334155" stroke-width="1.2" marker-end="url(#arr2)"/><text x="455" y="216" font-size="9" fill="#b91c1c">False</text>
+  <line x1="270" y1="316" x2="270" y2="332" stroke="#334155" stroke-width="1.2" marker-end="url(#arr2)"/><text x="282" y="328" font-size="9" fill="#15803d">True</text>
+  <line x1="385" y1="290" x2="470" y2="290" stroke="#334155" stroke-width="1.2" marker-end="url(#arr2)"/><text x="428" y="284" text-anchor="middle" font-size="9" fill="#b91c1c">False</text>
+  <line x1="270" y1="384" x2="270" y2="400" stroke="#334155" stroke-width="1.2" marker-end="url(#arr2)"/><text x="282" y="396" font-size="9" fill="#15803d">True</text>
+  <path d="M 395 358 L 532 358 L 532 312" fill="none" stroke="#334155" stroke-width="1.2" marker-end="url(#arr2)"/><text x="462" y="352" font-size="9" fill="#b91c1c">False</text>
+  <path d="M 150 426 L 82 426 L 82 468" fill="none" stroke="#334155" stroke-width="1.2" marker-end="url(#arr2)"/><text x="115" y="420" font-size="9" fill="#15803d">True</text>
+  <path d="M 390 426 L 532 426 L 532 312" fill="none" stroke="#334155" stroke-width="1.2" marker-end="url(#arr2)"/><text x="462" y="420" font-size="9" fill="#b91c1c">False</text>
+  <line x1="145" y1="486" x2="290" y2="486" stroke="#334155" stroke-width="1.2" marker-end="url(#arr2)"/>
+  <path d="M 595 296 L 620 296 L 620 486 L 380 486" fill="none" stroke="#334155" stroke-width="1.2" marker-end="url(#arr2)"/>
+</svg>
 
 - **Nodes (`N`):** `10` (`E0, C1, C2, C3, C4, C5, C6, RT, RF, EX`)
 - **Edges (`E`):** `15` (`E0->C1`, `2*6 = 12` condition branches, `RT->EX`, `RF->EX`)
@@ -165,12 +184,16 @@ All `6 / 6` conditions in `BR-04` and all `4 / 4` conditions in `BR-02` independ
 
 ---
 
-## 4. Statement & Branch Coverage Results (Updated Scope)
+## 4. Statement, Branch & Path Coverage Results (Updated Scope)
 
-Measured with PHPUnit `12.5.42` + Xdebug `3.5.3` (`tests/team/phpunit.team.xml` -> `tests/team/results/unit-coverage.txt` & `unit-clover.xml`):
+Measured with PHPUnit `12.5.42` + Xdebug `3.5.3` (`tests/team/phpunit.team.xml` -> `tests/team/results/unit-coverage.txt`, `unit-clover.xml`, and `--path-coverage` run saved to `tests/team/results/unit-path-coverage.txt`, `46/46` tests, `97` assertions, `16.706s`, `1.06 GB` memory):
 
-- **Selected Business-Rule Scope (`21` methods across `Ticket.php` & `CommonITILObject.php`):** **`124 / 124` executable lines (`100.00%`)**, **`100%` decision/branch outcomes exercised** (confirmed by `100.00%` Mutation Code Coverage in Infection `0.35.12` across all `193` covered mutants).
-- **Full-Class Totals (Unfiltered `src/Ticket.php` + `src/CommonITILObject.php`):** `124 / 10,563` lines (`1.17%`), `21 / 323` methods (`6.50%`) — `Ticket.php` `84/4049` (`2.07%`), `CommonITILObject.php` `40/6514` (`0.61%`).
+- **Selected Business-Rule Scope (`21` methods across `Ticket.php` & `CommonITILObject.php`):** **`124 / 124` executable lines (`100.00%`)**, **`112` covered branches**, **`57` covered execution paths** (confirmed by `100.00%` Mutation Code Coverage in Infection `0.35.12` across all `193` covered mutants).
+- **Full-Class Xdebug `--path-coverage` Totals (Unfiltered `src/Ticket.php` + `src/CommonITILObject.php`):**
+  - **Methods:** `6.50%` (`21 / 323`) — `Ticket`: `12.73%` (`14/110`), `CommonITILObject`: `3.29%` (`7/213`)
+  - **Branches:** `2.07%` (`112 / 5,403`) — `Ticket`: `5.04%` (`86/1,705`), `CommonITILObject`: `0.70%` (`26/3,698`)
+  - **Paths:** `0.03%` (`57 / 184,031`) — `Ticket`: `0.07%` (`46/61,431`), `CommonITILObject`: `0.01%` (`11/122,600`)
+  - **Lines:** `1.17%` (`124 / 10,563`) — `Ticket`: `2.07%` (`84/4,049`), `CommonITILObject`: `0.61%` (`40/6,514`)
 
 | Class | Method | Lines Covered | Statement % | Decision/Branch Status | CRAP Score |
 | :--- | :--- | :---: | :---: | :--- | :---: |

@@ -1,7 +1,7 @@
 # Test Plan — GLPI 12.0.2 Assistance / Tickets
 
 **Baseline:** GLPI `12.0.2` (`5b02409c08589067f90f6f1c82c274ab5077b173`)  
-**Branch:** `sqe-work`
+**Integration Branch:** `sqe-final` (`59f6fcfdce6d9d732d8514fed71f28cbdca16fd3`)
 
 ---
 
@@ -15,18 +15,19 @@
 - **Low Risks (`L×I <= 5`):** Baseline smoke checks and documentation verification.
 
 ## 3. Roles & Environment
-- **Roles:** `Self-Service` (`id=1`, `helpdesk`) and `Technician` (`id=6`, `central`), using synthetic test accounts only.
-- **Environment:** Windows 11 Pro, PowerShell 5.1, Docker Desktop (`glpi-sqe-app` PHP `8.4.28` + `glpi-sqe-db` MariaDB `11.8.9`), `http://127.0.0.1:8080`.
+- **GLPI Test Personas:** `Self-Service` (`id=1`, `helpdesk`, `uid=7`), `Technician` (`id=6`, `central`, `uid=8`), and `Supervisor` (`id=7`, `ASSIGN`, `uid=9`), using synthetic test accounts only.
+- **Team Ownership:** Nisar Ahmad (`24I-3131` — White-box/Mutation/CI/Sonar, `UC-01..02`), Mussa Raza (`24I-3022` — OpenAPI/API/Integration, `UC-03..04`), Muhammad Zain (`24I-3126` — Playwright/A11Y/Security/Perf, `UC-05..06`).
+- **Environments:** Windows 11 Pro (`Docker glpi-sqe-app` PHP `8.4.28` + `glpi-sqe-db` MariaDB `11.8.9`, `http://127.0.0.1:8080`) + Linux CI/Verification (`Ubuntu 24.04`, `ubuntu-latest`).
 
 ## 4. Test Data & Reset Strategy
 - Synthetic records only (no real personal/university data).
-- Deterministic seed & safe reset scripts scoped to `glpi_sqe` (`scripts/team/seed/`, `scripts/team/reset/`).
+- Deterministic seed & safe reset scripts scoped to `glpi_sqe` (`scripts/team/seed/seed_sqe.ps1`, `scripts/team/reset/reset_sqe.ps1`).
 
-## 5. Provisional Schedule (Milestone-Based)
-- **M0–M2 (15%):** Environment, source reconnaissance, test management (`P00`–`P02`).
-- **M3–M6 (40%):** Harness/seed, unit/MC-DC, OpenAPI/generator, API/Playwright (`P03`–`P07`).
-- **M7–M11 (25%):** Accessibility, security, k6/recovery, SonarQube, mutation & CI (`P08`–`P13`).
-- **M12–M13 (20%):** Defect RCA/Pareto/GQM, completion report, final package (`P14`–`P16`).
+## 5. Execution Schedule (Completed Milestones)
+- **M0–M2 (2026-11-26):** Environment setup, source reconnaissance, test management (`P00`–`P02`).
+- **M3–M6 (2026-11-26..2026-11-29):** Harness/seed, unit/MC-DC, OpenAPI/generator, API/Playwright (`P03`–`P07`).
+- **M7–M11 (2026-11-26..2026-11-29):** Accessibility, security, k6/recovery, SonarQube, mutation & CI (`P08`–`P13`).
+- **M12–M14 (2026-11-29..2026-12-02):** Defect RCA/Pareto/GQM, branch integration (`sqe-final`), `48` clean `1280x800` browser captures + `20` CLI PowerShell slots (`SS-01..SS-68`), & final `FINAL_SUBMISSION_A` package (`P14`–`P18`).
 
 ## 6. Entry, Suspension, Resumption & Exit Criteria
 - **Entry:** Baseline refs verified; `glpi-sqe-app` and `glpi-sqe-db` healthy; `WORKFLOW_SCOPE.md` frozen; synthetic seed/reset ready.

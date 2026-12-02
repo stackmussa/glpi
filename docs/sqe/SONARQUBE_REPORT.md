@@ -5,9 +5,9 @@
 - **Service & Dashboard:** SonarQube Cloud — [https://sonarcloud.io/project/overview?id=stackmussa_glpi](https://sonarcloud.io/project/overview?id=stackmussa_glpi)
 - **Organization Key (`sonar.organization`):** `stackmussa`
 - **Project Key (`sonar.projectKey`):** `stackmussa_glpi` (`glpi`, Public)
-- **Project Config:** [`sonar-project.properties`](../../sonar-project.properties) (`sonar.sources=src,ajax,front,inc,install,routes,dependency_injection,public/index.php`, `sonar.tests=tests/team/unit`, `sonar.php.coverage.reportPaths=tests/team/results/unit-clover.xml`)
+- **Project Config:** [`sonar-project.properties`](../../sonar-project.properties) (`sonar.sources=src,ajax,front,inc,install,routes,dependency_injection,public/index.php`, `sonar.tests=tests/team,scripts/team,performance`, `sonar.php.coverage.reportPaths=tests/team/results/unit-clover.xml`)
 - **Scanner & GitHub Action:** `SonarSource/sonarqube-scan-action@v8.5.1` (SonarScanner CLI `8.5.0.16571`, `SONAR_TOKEN` secret + `vars.SONAR_HOST_URL=https://sonarcloud.io`, Automatic Analysis disabled so CI uploads execute with Clover coverage)
-- **Verified Workflow Run:** `SQE Quality Gate` Run `#9` — [https://github.com/stackmussa/glpi/actions/runs/46264740535](https://github.com/stackmussa/glpi/actions/runs/46264740535) (`2026-11-29T13:04 UTC` / `18:04 +05:00`, branch `sqe-final`, commit `9d94a9c670`) — all `3` jobs (`openapi-generator-check`, `unit-whitebox-and-mutation`, `sonarqube-quality-gate`) **PASS**
+- **Verified Workflow Runs:** `SQE Quality Gate` Run `#9` ([`46264740535`](https://github.com/stackmussa/glpi/actions/runs/46264740535), `9d94a9c670`), Run `#12` ([`46272293029`](https://github.com/stackmussa/glpi/actions/runs/46272293029), PR #11 merge `f3b3f32cac`), and final integration Run `#13` ([`46274537846`](https://github.com/stackmussa/glpi/actions/runs/46274537846), `2026-11-29`, branch `sqe-final`, commit `59f6fcfdce`) — all `3` jobs (`openapi-generator-check`, `unit-whitebox-and-mutation`, `sonarqube-quality-gate`) **PASS**
 - **Quality Gate (`sqe-final`):** **`OK`** (New Code checks: `new_reliability_rating = 1`, `new_security_rating = 1`, `new_maintainability_rating = 1`, `new_duplicated_lines_density = 0.0%`, `new_security_hotspots_reviewed = 100.0%`)
 
 ### SonarQube Cloud Measures (`sqe-final` CI vs `12.0/bugfixes` Main Baseline vs Local Community Build)
@@ -111,5 +111,12 @@ Scoped to the three core Assistance/Ticket files plus our SQE unit test file (`s
 | `ITILController` | `createItem()` / `updateItem()` | `1825-1841` | `5` / `5` | `1` / `1` | `0` / `0` | Thin HL API delegates to `ResourceAccessor`; actual schema validation occurs downstream. |
 | `ITILController` | `getCleanTeam()` | `2341-2408` | `61` | `13` | `19` | Nested `foreach`/`switch`/`try-catch` (`Cognitive 19 > Cyclomatic 13`) and contains `php:S4824` (`&$member`). |
 | `ITILController` | `addTeamMember()` / `removeTeamMember()` | `2537-2610` | `17` / `17` | `4` / `4` | `3` / `3` | Clean guard (`can(READ) \|\| !canAssign()`) -> `403` / `201` / `400`. |
+
+### 4.1 Isolated SonarQube PHP Analyzer Scan — `Ticket::canAssignToMe()`
+To compare hand-calculated CFG complexity directly against SonarQube's PHP analyzer without file-level aggregation (`884` in `Ticket.php`), `Ticket::canAssignToMe()` (`src/Ticket.php:174-185`) was scanned in isolation on `sonarqube:community` `26.11.0.134175` + `sonar-scanner-cli` `8.5.0.16571` (`tests/team/results/sonar-canassigntome-isolated.json`):
+- **SonarQube `complexity`:** **`4`** (`1` function entry + `1` `if` + `1` `||` + `1` `&&`)
+- **SonarQube `cognitive_complexity`:** **`3`** (`if` `+1`, `||` `+1`, `&&` operator-sequence break `+1`)
+- **SonarQube `ncloc` / `functions` / `statements`:** `12` / `1` / `3`
+- **Reconciliation (`4` vs `M = 5`):** Hand-calculated CFG ([`WHITEBOX_CFG_MCDC.md`](./WHITEBOX_CFG_MCDC.md)) yields **`M = 12 - 9 + 2(1) = 5`** because it models short-circuit boolean evaluation (`D2` `STEAL`, `D3` `OWN`, `D4` `countUsers == 0`) as distinct decision nodes, whereas SonarQube's AST metric counts `1` function + `3` branch operators = **`4`**.
 
 **Key Takeaway:** File-level SonarQube metrics (`2,919` cyclomatic / `4,186` cognitive) mask a sharp split: pure authorization & state helpers (`M = 1..8`, `Cognitive = 0..7`) are simple and cleanly achieved **`100.00%` unit coverage**, whereas monolithic lifecycle hooks (`prepareInputForAdd` `Cognitive=134`, `prepareInputForUpdate` `Cognitive=47`) concentrate nesting and DB coupling where API defects (`DEF-API-01..04`) occur.

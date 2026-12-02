@@ -1,6 +1,6 @@
 # Defensive Security Assessment — GLPI 12.0.2 (P09)
 
-**Target:** the team's local copy only, with synthetic data and test accounts. GLPI `12.0.2`, `sqe-final` `75e493f43c` plus the changes in this branch.
+**Target:** the team's local copy only, with synthetic data and test accounts. GLPI `12.0.2`, integrated on `sqe-final` (`59f6fcfdce`) (`15` ACC checks + ZAP passive walkthrough on Linux; Composer `25` / npm `13` lockfile audits re-verified `2026-11-29` on Windows).
 **Method:** passive proxy inspection, source review and normal application actions. No active scan and no exploitation.
 **Run:** 2026-11-29. **Raw evidence:** [evidence/rerun-2026-11-29/security/](./evidence/rerun-2026-11-29/security/) and [access/](./evidence/rerun-2026-11-29/access/).
 

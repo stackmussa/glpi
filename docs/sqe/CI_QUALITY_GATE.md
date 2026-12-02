@@ -23,14 +23,15 @@ Earlier GitHub Actions runs (`#1`–`#4`) failed immediately at workflow parse t
 
 1. **`unit-whitebox-and-mutation`** (PHP `8.4` + Xdebug):
    - Runs PHPUnit team suite (`tests/team/phpunit.team.xml`) with Clover XML, Coverage XML, and JUnit XML.
+   - Runs an explicit PHP coverage threshold step on `tests/team/results/unit-clover.xml` failing (`exit 1`) unless every one of the `17` targeted business-rule methods (`Ticket` + `CommonITILObject`) reaches `100%` statement coverage.
    - Executes [`scripts/team/mutation/run_custom_mutators.php`](../../scripts/team/mutation/run_custom_mutators.php) and fails (`exit 1`) unless `killed === total` and `total >= 4`.
-   - Runs Infection `0.35.12` across all `21` covered methods (`--min-msi=80 --min-covered-msi=80`).
+   - Runs Infection `0.35.12` across the covered `Ticket` / `CommonITILObject` methods (`--min-msi=80 --min-covered-msi=80`).
 2. **`openapi-generator-check`** (Python `3.13`):
-   - Validates [`openapi/glpi-tickets-sqe.openapi.yaml`](../../openapi/glpi-tickets-sqe.openapi.yaml) and regenerates EP/BVA vectors into `tests/team/results/ci_generated_api_data.json`.
+   - Validates [`openapi/glpi-tickets-sqe.openapi.yaml`](../../openapi/glpi-tickets-sqe.openapi.yaml), regenerates EP/BVA vectors into `tests/team/results/ci_generated_api_data.json`, and fails (`exit 1`) if regenerated vectors differ from committed `tests/team/fixtures/generated_api_data.json`.
 3. **`sonarqube-quality-gate`** (`needs: unit-whitebox-and-mutation`):
    - Downloads `sqe-unit-mutation-reports` artifact (`unit-clover.xml`).
    - Validates `secrets.SONAR_TOKEN` and `vars.SONAR_HOST_URL` (`https://sonarcloud.io`) explicitly at step level (fails with `::error::` if missing), then executes `SonarSource/sonarqube-scan-action@v8.5.1` with `-Dsonar.qualitygate.wait=true`.
-   - Verified green on `sqe-final` across Run `#9` (`9d94a9c670`, [`46264740535`](https://github.com/stackmussa/glpi/actions/runs/46264740535)), Run `#10` (`d614a371af`, [`46270085684`](https://github.com/stackmussa/glpi/actions/runs/46270085684)), and Run `#12` (`f3b3f32cac`, [`46272293029`](https://github.com/stackmussa/glpi/actions/runs/46272293029)): all `3` jobs passed (`unit-whitebox-and-mutation`, `openapi-generator-check`, `sonarqube-quality-gate`) and uploaded `sqe-final` to [`stackmussa_glpi`](https://sonarcloud.io/project/overview?id=stackmussa_glpi) (`Quality Gate: OK`).
+   - Verified green on `sqe-final` across Run `#9` (`9d94a9c670`, [`46264740535`](https://github.com/stackmussa/glpi/actions/runs/46264740535)), Run `#10` (`d614a371af`, [`46270085684`](https://github.com/stackmussa/glpi/actions/runs/46270085684)), Run `#12` (`f3b3f32cac`, [`46272293029`](https://github.com/stackmussa/glpi/actions/runs/46272293029)), and final integration Run `#13` (`59f6fcfdce`, [`46274537846`](https://github.com/stackmussa/glpi/actions/runs/46274537846)): all `3` jobs passed (`unit-whitebox-and-mutation`, `openapi-generator-check`, `sonarqube-quality-gate`) and uploaded `sqe-final` to [`stackmussa_glpi`](https://sonarcloud.io/project/overview?id=stackmussa_glpi) (`Quality Gate: OK`).
 
 ---
 
@@ -38,13 +39,13 @@ Earlier GitHub Actions runs (`#1`–`#4`) failed immediately at workflow parse t
 
 | Branch / PR | Previous Checks | Root Cause & Resolution | Owner / Status |
 | :--- | :---: | :--- | :--- |
-| **`sqe-final`** (`f3b3f32cac`) | `4/4` | Updated `vars.SONAR_HOST_URL` + `@v8.5.1` (`9d94a9c670`), added `3` `#` licence headers (`d614a371af`), merged PR #11 (`f3b3f32cac`). | **Fixed on `sqe-final`** (`Run #12` `4/4` green) |
+| **`sqe-final`** (`59f6fcfdce`) | `4/4` | Updated `vars.SONAR_HOST_URL` + `@v8.5.1` (`9d94a9c670`), added `3` `#` licence headers (`d614a371af`), merged PR #11 (`f3b3f32cac`), added Phase G docs (`59f6fcfdce`). | **Fixed on `sqe-final`** (`Run #13` `3/3` CI jobs + SonarCloud `OK`) |
 | **`zain/sqe-final` — PR #11** (`53fd75be10`) | `12/15` -> **`15/15`** | Merged `origin/sqe-final` (`d614a371af`), cleared `sonarqube-quality-gate` and `Lint on PHP 8.3/8.5`, merged into `sqe-final` (`f3b3f32cac`). | **Fixed & Merged** (`15/15` PASS) |
-| **`sqe-mussa` — PR #3** (`7231dd05a3`) | `11/14` *(closed)* | Historical PR #3 failed pre-PR #11 ESLint, pre-Phase-B licence headers, and pre-`vars.SONAR_HOST_URL`; all resolved on `sqe-final` and synced via fast-forward. | **Fixed on `sqe-final`; `sqe-mussa` synced (`--ff-only`)** |
-| **`sqe-nisar` — PR #2** (`9b34275e50`) | `11/15` *(closed)* | Historical PR #2 lacked Mussa's `generate_from_openapi.py`, `php-cs-fixer` (`5` files), licence headers, and SonarCloud vars; all resolved on `sqe-final` and synced via fast-forward. | **Fixed on `sqe-final`; `sqe-nisar` synced (`--ff-only`)** |
-| **`zain/review-fixes` — PR #1** (`ad1d9ae4bd`) | `9/12` *(open)* | Fails `.github/workflows/commit-authorship.yml` (`Claude Sonnet 5.5 <noreply@anthropic.com>` matching `@anthropic\.com`) plus pre-PR #11 lint/headers. Preserved **100% untouched** (superseded by PR #11). | **Still Failing / Untouched** |
+| **`sqe-mussa` — PR #3** (`7231dd05a3`) | `11/14` *(closed)* | Historical PR #3 failed pre-PR #11 ESLint, pre-Phase-B licence headers, and pre-`vars.SONAR_HOST_URL`; all resolved on `sqe-final` and synced via fast-forward. | **Fixed on `sqe-final`; `sqe-mussa` synced (`--ff-only` to `59f6fcfdce`)** |
+| **`sqe-nisar` — PR #2** (`9b34275e50`) | `11/15` *(closed)* | Historical PR #2 lacked Mussa's `generate_from_openapi.py`, `php-cs-fixer` (`5` files), licence headers, and SonarCloud vars; all resolved on `sqe-final` and synced via fast-forward. | **Fixed on `sqe-final`; `sqe-nisar` synced (`--ff-only` to `59f6fcfdce`)** |
+| **`zain/review-fixes` — PR #1** (`ad1d9ae4bd`) | `9/12` *(closed/unmerged)* | Fails `.github/workflows/commit-authorship.yml` (`Claude Sonnet 5.5 <noreply@anthropic.com>` matching `@anthropic\.com`) plus pre-PR #11 lint/headers. Preserved **100% untouched** (superseded by PR #11). | **Still Failing / Preserved Unmerged** |
 
-- **`.github/workflows/ci.yml` (`Lint on PHP 8.3 / 8.5` → `tools:licence_headers_check`):** Fixed exact `tools/HEADER` `#` headers on `docker-compose.sqe.yml`, `openapi/glpi-tickets-sqe.openapi.yaml`, and `scripts/team/mutation/run_infection.sh` (`d614a371af`), verified cleanly in PR #11 (`Lint on PHP 8.3` & `Lint on PHP 8.5` **PASS**). Local Windows in-container Docker re-run was blocked by `0.12 GB` free space on `C:` (`pagefile.sys = 8.44 GB`), while native Windows checks (`PyYAML`, `generate_from_openapi.py`, `tools/HEADER` parity) and GitHub Actions Linux checks (`15/15` PR #11, `4/4` `Run #12`) all passed.
+- **`.github/workflows/ci.yml` (`Lint on PHP 8.3 / 8.5` → `tools:licence_headers_check`):** Fixed exact `tools/HEADER` `#` headers on `docker-compose.sqe.yml`, `openapi/glpi-tickets-sqe.openapi.yaml`, and `scripts/team/mutation/run_infection.sh` (`d614a371af`), verified cleanly in PR #11 (`Lint on PHP 8.3` & `Lint on PHP 8.5` **PASS**) and team `php -l` in `glpi-sqe-app` (`0` syntax errors). Local Windows CI gate checks (`verify_sqe_gate.php`, `PyYAML`, `generate_from_openapi.py`, `4/4` AST, `99.42%` Infection MSI) and GitHub Actions Linux checks (`15/15` PR #11, `3/3` `Run #13`) all passed (`tests/team/results/ci-gate-final.txt`).
 
 ---
 

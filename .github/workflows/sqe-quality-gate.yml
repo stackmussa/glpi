@@ -1,6 +1,8 @@
 name: SQE Quality Gate
 
 on:
+  push:
+    branches: [sqe-final]
   pull_request:
     branches: [sqe-final, sqe-mussa, main, 12.0/bugfixes]
   workflow_dispatch:
@@ -24,6 +26,44 @@ jobs:
             --coverage-clover=tests/team/results/unit-clover.xml \
             --coverage-xml=tests/team/results/coverage-xml \
             --log-junit=tests/team/results/coverage-xml/junit.xml
+      - name: Enforce 100% Statement Coverage Threshold on Gated Business-Rule Methods
+        run: |
+          php -r '
+          $xml = simplexml_load_file("tests/team/results/unit-clover.xml");
+          $targets = [
+            "Ticket.php" => ["canAssign","canAssignToMe","canAssignToUser","isDeletedOrClosed","canUpdate","canRequesterUpdateItem","canUpdateItem","ownItem","canReopen","canDelete","canDeleteItem"],
+            "CommonITILObject.php" => ["isAllowedStatus","getAllowedStatusArray","computePriority","isNotSolved","isSolved","isClosed"]
+          ];
+          $found = []; $failures = [];
+          foreach ($xml->xpath("//file") as $file) {
+            $base = basename(str_replace("\\", "/", (string)$file["name"]));
+            if (!isset($targets[$base])) continue;
+            $lines = [];
+            foreach ($file->line as $l) $lines[] = $l;
+            for ($i = 0; $i < count($lines); $i++) {
+              if ((string)$lines[$i]["type"] !== "method") continue;
+              $m = (string)$lines[$i]["name"];
+              if (!in_array($m, $targets[$base], true)) continue;
+              $start = (int)$lines[$i]["num"];
+              $end = PHP_INT_MAX;
+              for ($j = $i + 1; $j < count($lines); $j++) {
+                if ((string)$lines[$j]["type"] === "method") { $end = (int)$lines[$j]["num"]; break; }
+              }
+              $tot = 0; $cov = 0;
+              foreach ($lines as $l) {
+                $ln = (int)$l["num"];
+                if ((string)$l["type"] === "stmt" && $ln >= $start && $ln < $end) {
+                  $tot++; if ((int)$l["count"] > 0) $cov++;
+                }
+              }
+              $found["$base::$m"] = [$cov, $tot];
+              echo "$base::$m = $cov/$tot stmts\n";
+              if ($tot === 0 || $cov < $tot) $failures[] = "$base::$m ($cov/$tot)";
+            }
+          }
+          foreach ($targets as $b => $ms) foreach ($ms as $m) if (!isset($found["$b::$m"])) $failures[] = "Missing $b::$m";
+          if ($failures) { fwrite(STDERR, "Coverage threshold (<100%) failed:\n - " . implode("\n - ", $failures) . "\n"); exit(1); }
+          '
       - name: Run Custom Domain AST Mutators (Fail Unless All Killed)
         run: |
           php scripts/team/mutation/run_custom_mutators.php
@@ -59,7 +99,9 @@ jobs:
       - name: Install PyYAML & Requests
         run: pip install pyyaml requests jsonschema
       - name: Validate OpenAPI Spec & Regenerate EP/BVA Vectors
-        run: python scripts/team/generate_api_data/generate_from_openapi.py --out tests/team/results/ci_generated_api_data.json
+        run: |
+          python scripts/team/generate_api_data/generate_from_openapi.py --out tests/team/results/ci_generated_api_data.json
+          python -c "import json,sys; a=json.load(open('tests/team/fixtures/generated_api_data.json',encoding='utf-8')); b=json.load(open('tests/team/results/ci_generated_api_data.json',encoding='utf-8')); sys.exit(0 if a==b else 1)"
       - name: Upload Generated OpenAPI Vectors
         if: always()
         uses: actions/upload-artifact@v4

@@ -1,6 +1,6 @@
 # Accessibility and Usability Report — GLPI 12.0.2 (P08)
 
-**Run:** 2026-11-29, local Linux stack (see [PERFORMANCE_AND_RECOVERY.md](./PERFORMANCE_AND_RECOVERY.md#3-test-environments)), `sqe-final` `75e493f43c` plus the changes in this branch.
+**Run:** 2026-11-29, local Linux stack (see [PERFORMANCE_AND_RECOVERY.md](./PERFORMANCE_AND_RECOVERY.md#3-test-environments)), integrated on `sqe-final` (`59f6fcfdce`), plus live Windows re-verification of `a11y-fix-verify.spec.mjs` (`1 passed (4.5s)`, `5 -> 0` violations).
 **Tools:** Lighthouse `13.6.0` (accessibility, best practices, SEO; desktop; logged in), `@axe-core/playwright` full scan, Playwright `1.62.1` Chromium.
 **Raw reports:** [evidence/rerun-2026-11-29/accessibility/](./evidence/rerun-2026-11-29/accessibility/)
 **Rerun:**

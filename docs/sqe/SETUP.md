@@ -1,7 +1,7 @@
-# SQE Setup, Startup, Shutdown & Safe Reset Guide (Windows-First)
+# SQE Setup, Startup, Shutdown & Safe Reset Guide (Windows & Linux)
 
-**Working Directory for All Commands:** `E:\S5\SQE\Project\glpi`  
-**Shell:** Windows PowerShell  
+**Working Directory for All Commands:** Repository root (e.g., `E:\S5\SQE\Project\glpi` on Windows or `/path/to/glpi` on Linux/CI)  
+**Shells:** Windows PowerShell `5.1+` or Linux `bash` (the Docker Compose stack and PHP/Python/Node commands run identically on both Windows Docker Desktop and Ubuntu Linux Engine)  
 **Local Application URL:** `http://127.0.0.1:8080`
 
 > **Docker PATH note:** On this machine, Docker CLI is located at `E:\Docker\Docker\resources\bin\docker.exe` and is not on the default PowerShell `PATH`. Prepend it in your PowerShell session before running `docker` commands:
@@ -13,10 +13,8 @@
 
 ## 1. Prerequisites
 
-- Windows 11 Pro (64-bit) with Windows PowerShell 5.1+
-- Docker Desktop for Windows (running; uses its internal `docker-desktop` WSL2 backend — no Ubuntu terminal or Ubuntu installation required)
-- Git for Windows (`2.54.0.windows.1+`)
-- Google Chrome or Microsoft Edge
+- **Windows:** Windows 11 Pro (64-bit) with PowerShell 5.1+, Docker Desktop for Windows, Git `2.54+`, Google Chrome / Edge.
+- **Linux / CI:** Ubuntu 22.04/24.04 (or GitHub `ubuntu-latest`) with Docker Engine (`docker compose v2`), `bash`, Git `2.40+`, PHP `8.3+`, Python `3.11+`, and Node `20+`.
 
 ---
 
@@ -87,7 +85,11 @@ All commands run from `E:\S5\SQE\Project\glpi` in Windows PowerShell (with `E:\D
 > **Safety rule:** Never run `docker system prune`, `docker volume prune`, or `docker compose down -v` unless you intentionally want to destroy the entire database volume.
 
 To reset **only** the SQE synthetic test data cleanly between test runs without deleting Docker volumes or images:
-1. Run the team reset script (to be implemented in **P03** under `scripts/team/reset/`), which targets only the `glpi_sqe` test records or re-runs `db:install --force` on the dedicated `glpi_sqe` database and re-seeds synthetic accounts/tickets.
+1. Run the team reset and seed scripts (`scripts/team/reset/reset_sqe.ps1` / `reset_sqe.php` and `scripts/team/seed/seed_sqe.ps1` / `seed_sqe.php`), which remove only synthetic `[SQE-TEST]` / `sqe_*` records in `glpi_sqe` and re-seed deterministic accounts (`uid=7` Self-Service, `uid=8` Technician, `uid=9` Supervisor):
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\team\reset\reset_sqe.ps1
+   powershell -ExecutionPolicy Bypass -File scripts\team\seed\seed_sqe.ps1
+   ```
 2. Clear GLPI cache:
    ```powershell
    docker exec glpi-sqe-app php bin/console cache:clear

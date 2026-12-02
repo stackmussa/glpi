@@ -8,7 +8,7 @@ All four business rules below are verified directly from GLPI `12.0.2` source co
 - **Source:**
   - `src/Glpi/Api/HL/Controller/ITILController.php:206-220` (`enum: [1, 2, 3, 4, 5]` for `urgency`, `impact`, `priority`)
   - `src/CommonITILObject.php:2936-2947, 3301-3306` (`urgency_mask`, `impact_mask`, `computePriority($urgency, $impact)`)
-- **Rule:** `urgency`, `impact`, and `priority` are bounded integers in `[1, 5]` (`1 = Very Low`, `3 = Medium`, `5 = Very High`). Values `< 1` or `> 5` are outside the valid domain: HL API schema enforces `enum: [1, 2, 3, 4, 5]`, and `CommonITILObject::prepareInputForAdd()` defaults out-of-mask values to `3` (Medium).
+- **Rule:** `urgency`, `impact`, and `priority` are bounded integers in `[1, 5]` (`1 = Very Low`, `3 = Medium`, `5 = Very High`). Values `< 1` or `> 5` are outside the valid domain: OpenAPI schema declares `enum: [1, 2, 3, 4, 5]`, while `ResourceAccessor::validateInputParamsBySchema()` skips runtime `enum` enforcement and `CommonITILObject::prepareInputForAdd()` clamps out-of-mask values to `3` (`DEF-API-01`).
 - **3-Point BVA Targets:** Below (`0`), At-min (`1`), Nominal (`3`), At-max (`5`), Above (`6`).
 
 ---
@@ -21,7 +21,7 @@ All four business rules below are verified directly from GLPI `12.0.2` source co
   - `C3`: `Profile::haveUserRight($user_id, 'ticket', OWN, $entity_id)`
   - `C4`: `$this->countUsers(CommonITILActor::ASSIGN) == 0` (ticket currently unassigned)
 - **Decision Formula:** `Allowed = C1 && (C2 || (C3 && C4))`
-- **Truth-Table / MC/DC Note:** All `2^4 = 16` combinations (and reduced 8-row/MC/DC pairs) will be derived and tested in **P04**.
+- **Truth-Table / MC/DC Note:** All `2^4 = 16` combinations and `N + 1 = 5` MC/DC independence pairs are derived and verified in [`WHITEBOX_CFG_MCDC.md`](./WHITEBOX_CFG_MCDC.md) and [`TicketBusinessRulesTest.php`](../../tests/team/unit/TicketBusinessRulesTest.php).
 
 ---
 
@@ -34,8 +34,8 @@ All four business rules below are verified directly from GLPI `12.0.2` source co
 - **Rule:**
   1. A status transition `$old -> $new` is allowed only if `static::isStatusExists($new)` is true AND `$_SESSION['glpiactiveprofile']['ticket_status'][$old][$new]` is not `0`/`false`.
   2. `Self-Service` has `0` for all cross-status transitions (`1..6` where `$old != $new`), so Self-Service cannot change ticket status.
-  3. `Technician` has `ticket_status = []`, allowing valid transitions among `1..6`.
-  4. Once a ticket is `CLOSED` (`6`) or `is_deleted = 1`, `canAssign()` returns `false` even for a Technician.
+  3. `Technician` (`429063`) and `Supervisor` (`523295`) have `ticket_status = []`, allowing valid status transitions among `1..6`. Only `Supervisor` (`523295`) holds `Ticket::ASSIGN` (`8192`) to assign other technicians, while `Technician` holds `OWN`/`STEAL`.
+  4. Once a ticket is `CLOSED` (`6`) or `is_deleted = 1`, `canAssign()` returns `false` even for a `Supervisor` (`ASSIGN` right checked on `CLOSED` in `test_06`).
 
 ---
 

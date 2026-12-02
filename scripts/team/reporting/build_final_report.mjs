@@ -8,7 +8,9 @@ const root = path.resolve(import.meta.dirname, '../../..');
 const docsDir = path.join(root, 'docs', 'sqe');
 const evidenceDir = path.join(docsDir, 'evidence');
 const outHtml = path.join(evidenceDir, 'SQE_Final_Report.html');
-const outPdf = path.resolve(root, '..', 'Project_24I-3131_24I-3022_24I-3126_A.pdf');
+const finalDir = path.resolve(root, '..', 'FINAL_SUBMISSION_A');
+fs.mkdirSync(finalDir, { recursive: true });
+const outPdf = path.join(finalDir, 'Project_24I-3131_24I-3022_24I-3126_A.pdf');
 
 const orderedDocs = [
   'BASELINE.md',
@@ -97,10 +99,12 @@ const fullHtml = `<!DOCTYPE html>
   <div class="cover">
     <h1>SE3002 — Software Quality Engineering Final Project (Fall 2026)</h1>
     <div class="sub"><strong>Section:</strong> A &nbsp;|&nbsp; <strong>System Under Test:</strong> GLPI 12.0.2 (Assistance / Tickets — Self-Service Creation &amp; Technician Processing)</div>
-    <p><strong>Fork Repository:</strong> <code>https://github.com/stackmussa/glpi</code> &nbsp;|&nbsp; <strong>Upstream:</strong> <code>https://github.com/glpi-project/glpi</code><br/>
-       <strong>Baseline Commit:</strong> <code>5b02409c08589067f90f6f1c82c274ab5077b173</code> (Tag <code>12.0.2</code>, Branch <code>sqe-work</code>)<br/>
-       <strong>Verified Evidence:</strong> <code>46</code> genuine execution screenshots, chronological execution log, and full screenshot register.<br/>
-       <strong>Release Recommendation:</strong> <strong>HOLD (Do Not Release)</strong> — Critical defect <code>DEF-API-03</code> &amp; latency threshold <code>DEF-PERF-01</code> open.</p>
+    <p><strong>Fork Repository:</strong> <a href="https://github.com/stackmussa/glpi"><code>https://github.com/stackmussa/glpi</code></a> &nbsp;|&nbsp; <strong>Upstream:</strong> <a href="https://github.com/glpi-project/glpi"><code>https://github.com/glpi-project/glpi</code></a><br/>
+       <strong>Baseline Commit:</strong> <code>5b02409c08589067f90f6f1c82c274ab5077b173</code> (Tag <code>12.0.2</code>, Branch <code>sqe-baseline</code>)<br/>
+       <strong>Final Integration Commit:</strong> <code>59f6fcfdce6d9d732d8514fed71f28cbdca16fd3</code> (Branch <code>sqe-final</code>; integrates PRs #2, #3, #11; Issues #4–#10)<br/>
+       <strong>CI &amp; SonarCloud:</strong> <a href="https://github.com/stackmussa/glpi/actions/runs/46274537846"><code>SQE Quality Gate Run #13 (3/3 PASS)</code></a> &nbsp;|&nbsp; <a href="https://sonarcloud.io/project/overview?id=stackmussa_glpi"><code>SonarCloud stackmussa_glpi (Quality Gate: OK)</code></a><br/>
+       <strong>Verified Evidence:</strong> <code>48</code> clean test-case browser captures embedded in Gallery + <code>20</code> PowerShell CLI execution slots, raw test logs, execution log &amp; screenshot register.<br/>
+       <strong>Release Recommendation:</strong> <strong>HOLD (Do Not Release)</strong> — Critical defect <code>DEF-API-03</code> (Issue #6), Major <code>DEF-API-02/04/05</code> &amp; Windows latency <code>DEF-PERF-01</code> open (see Section 25 for <code>EC-01..EC-04</code>).</p>
     <table>
       <thead><tr><th>#</th><th>Member Name</th><th>Roll Number</th><th>Assigned Modules / Use Cases</th></tr></thead>
       <tbody>
@@ -115,9 +119,9 @@ const fullHtml = `<!DOCTYPE html>
     <h2>Contents</h2>
     <ol>
       ${orderedDocs
-        .filter((f) => fs.existsSync(path.join(docsDir, f)))
-        .map((f) => `<li><code>docs/sqe/${f}</code></li>`)
-        .join('\n')}
+    .filter((f) => fs.existsSync(path.join(docsDir, f)))
+    .map((f) => `<li><code>docs/sqe/${f}</code></li>`)
+    .join('\n')}
     </ol>
   </div>
 

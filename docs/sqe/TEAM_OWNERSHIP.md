@@ -11,8 +11,9 @@
 
 ---
 
-## 2. Git Authorship & Verification Note
+## 2. Git Authorship & Verification Summary
 
-- Initial repository setup and SQE milestone commits on `sqe-work` were authored under the configured local Git identity (`Mussa Raza <i243022@isb.nu.edu.pk>`).
-- Before final submission, each member (**Nisar Ahmad — `24I-3131`**, **Mussa Raza — `24I-3022`**, **Muhammad Zain — `24I-3126`**) must configure their own Git identity (`git config user.name` / `git config user.email`) for their individual commits and confirm their section/hours for `ESTIMATION.md`.
-- Individual effort hours and signatures remain marked **Pending team confirmation** so no authorship or effort data is fabricated.
+- Initial repository setup (`sqe-baseline` `5b02409c08` -> `sqe-work`) and OpenAPI/API work were authored and pushed by **Mussa Raza (`24I-3022`, `stackmussa`)** on `sqe-mussa` (PR `#3`, merged `75e493f43c`) plus CI/licence recovery commits (`9d94a9c670`, `d614a371af`, `59f6fcfdce`).
+- White-box unit tests, CFG/MC-DC, custom AST mutators, Infection mutation expansion (`46` tests, `99.48%` MSI), and SonarQube documentation were authored and pushed by **Nisar Ahmad (`24I-3131`)** on `sqe-nisar` (PR `#2`, merged `6b7db50045`).
+- Playwright E2E (`30` use-case flows), `15`-check Access Matrix, Accessibility (Lighthouse + axe), OWASP ZAP + dependency audits, k6 performance, and controlled recovery were authored and pushed by **Muhammad Zain (`24I-3126`, `Zain-Shykh`)** on `zain/sqe-final` (PR `#11`, `15/15` passing, merged `f3b3f32cac`). Historical blocked PR `#1` (`zain/review-fixes`, `ad1d9ae4bd`) remains open/unmerged per Git preservation policy.
+- Self-reported actual effort hours across `M0`–`M13` total **`57` hours** against **`60.1h` PERT expected** (`SD = 3.06h`) in [ESTIMATION.md](./ESTIMATION.md), alongside verified commit/PR history across all 3 members (`PR #2`, `PR #3`, `PR #11`).

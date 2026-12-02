@@ -1,0 +1,413 @@
+GLPI SQE FINAL PROJECT — PROMPTS.TXT
+======================================
+
+HOW TO USE
+----------
+Give the agent this file together with GLPI_SQE_EXECUTION_PLAN.md.
+Read both files completely before acting. Execute prompts in order. After each prompt,
+independently verify every acceptance criterion. If all pass, record PASS and automatically
+move to the next prompt without asking for routine approval. If anything fails, fix it
+within the current prompt and rerun. If blocked by a user decision, credentials, destructive
+action, scope ambiguity, paid service or system-wide change, stop and ask. Never fabricate
+evidence.
+
+GLOBAL CONTEXT
+--------------
+Course: SE3002 Software Quality Engineering, Fall 2026.
+MIS: GLPI 12.0.2.
+Fork/origin: https://github.com/stackmussa/glpi
+Upstream: https://github.com/glpi-project/glpi
+Local repo: E:\S5\SQE\Project\glpi
+Expected baseline commit: 5b02409c08589067f90f6f1c82c274ab5077b173
+Baseline branch: sqe-baseline
+Work branch: sqe-work
+Annotated tag: sqe-baseline-2026-11-26
+Candidate module: Assistance / Tickets.
+Candidate workflows: Self-Service ticket creation; technician assignment/processing of that same ticket.
+Shared record: ticket. Verify all workflow, API, role, field and rule details in the actual 12.0.2 source/docs before relying on them.
+Windows-first: PowerShell, Windows Git, VS Code, Docker Desktop. No Ubuntu installation or Ubuntu terminal dependency. Existing Docker WSL2 backend may be used internally.
+Synthetic records and test accounts only.
+Never request passwords, tokens, private keys or recovery codes in chat.
+Never overwrite/delete/reset/clean/force-push/migrate or change system-wide settings without explicit approval.
+Do not push to GitHub without explicit approval.
+Keep team tests separate, e.g. tests/team/.
+Keep secrets, .env.sqe, local DB data and private data out of Git.
+Retain prompts and maintain AI_USE_LOG.md.
+All evidence must be genuine.
+
+MASTER CONTROLLER — RUN FIRST
+-----------------------------
+Read the full execution plan and this entire prompt file. Inspect the repository without
+changing it. Confirm directory, branch, Git status, remotes, baseline refs, Docker Compose,
+application URL, database persistence and installed tools.
+
+Create/update docs/sqe/PROGRESS.md. For each prompt record ID, title, start/end time,
+status, changed files, commands, tool versions, evidence, issues, commit hash and next prompt.
+
+For each prompt:
+1. Re-read its acceptance criteria.
+2. Inspect actual changed files and Git diff.
+3. Run relevant commands and inspect exit codes/output.
+4. Verify app/data state when relevant.
+5. Mark PASS only if all criteria pass.
+6. If not, fix within the same prompt and rerun.
+7. If blocked, mark BLOCKED, explain and ask; do not advance.
+8. If PASS, commit on sqe-work or approved topic branch (unless instructed otherwise),
+   update PROGRESS.md, and automatically start the next prompt.
+
+Do not ask for routine approval between successful prompts. Ask before destructive,
+remote-write, paid, system-wide, irreversible, or credential-related actions.
+
+P00 — STAGE 4 HANDOVER AND BASELINE VERIFICATION
+------------------------------------------------
+Tasks:
+- Inspect remotes, branch, status, history and exact commit.
+- Verify tag 12.0.2 and expected hash.
+- Verify sqe-baseline and annotated tag resolve to the expected commit.
+- Verify sqe-work is separate and based on the baseline.
+- Verify origin is the user's fork and upstream is official GLPI.
+- Verify GLPI and DB health, persistence, Compose files, environment files, ignored secrets,
+  mounts/volumes and actual Docker storage.
+- Verify Windows PowerShell commands and that Ubuntu is not required.
+- Record Windows, PowerShell, Git, Docker, Compose, PHP/container, DB and browser versions.
+- Do not alter refs or Docker storage to fix discrepancies without approval.
+
+Acceptance:
+- Baseline refs and hash verified.
+- Remotes and working-tree status documented.
+- App and DB healthy/persistent, or exact blocker documented.
+- No Ubuntu dependency.
+- BASELINE.md, SETUP.md and ENVIRONMENT.md match observed facts.
+- PROGRESS.md initialized.
+
+P01 — STAGE 5 SOURCE RECONNAISSANCE AND SCOPE FREEZE
+---------------------------------------------------
+Tasks:
+- Inspect GLPI 12.0.2 official docs and source.
+- Locate ticket creation UI, API route, validation, business logic and persistence.
+- Locate technician assignment/processing UI, API route, permissions, state transitions and persistence.
+- Prove Workflow 2 reads/updates the same ticket created in Workflow 1.
+- Verify Self-Service and Technician profiles and exact permissions.
+- Verify API authentication and required setup.
+- Identify four real business rules covering: measurable boundary; decision with >=2 Boolean
+  conditions; state-change rule; another meaningful rule.
+- Cite docs URLs or source paths/methods/line references.
+- Do not invent limits, routes, permissions, states or error behavior.
+- If an API cannot support a workflow operation, document it and ask before changing scope.
+- Create >=8 functional requirements, >=3 per workflow (target four each).
+- Document preconditions, actions, visible outcomes, persisted postconditions and assumptions.
+
+Acceptance:
+- WORKFLOW_SCOPE.md contains two verified workflows.
+- REQUIREMENTS.md contains >=8 unique requirements and >=3 per workflow.
+- BUSINESS_RULES.md contains four evidenced or explicitly justified rules.
+- TEST_BASIS.md contains source references and labelled assumptions.
+- Two genuinely different roles and permissions are documented.
+- Shared ticket record is traced across both workflows.
+- No critical scope ambiguity remains; otherwise BLOCKED.
+
+P02 — TEST MANAGEMENT FOUNDATION
+--------------------------------
+Tasks:
+- Create test plan: scope, risk-based approach, roles, environment, data, schedule,
+  entry/exit/suspension/resumption criteria and risks.
+- Add >=8 product risks and >=2 project risks.
+- Score likelihood and impact 1–5; calculate LxI; define 5x5 risk bands.
+- Map risks to technique/depth, owner, mitigation, trigger and residual score.
+- Define >=3 measurable exit criteria, >=2 linked to highest risks.
+- Add three-point estimates (optimistic, most likely, pessimistic) per area.
+- Create requirement -> rule -> risk -> test -> evidence traceability.
+- Create team ownership matrix for 2 or 3 members; do not invent names.
+- Ask for group size/deadline only if not known; otherwise use provisional schedule.
+
+Acceptance:
+- TEST_PLAN.md, RISK_REGISTER.md, EXIT_CRITERIA.md, ESTIMATION.md,
+  TRACEABILITY.md and TEAM_OWNERSHIP.md exist and agree.
+- Risk counts and scoring complete.
+- >=3 measurable exit criteria, >=2 linked to highest risks.
+- Every requirement has a planned test path.
+- Three-point estimates and assumptions recorded.
+
+P03 — TEAM TEST HARNESS, SYNTHETIC DATA, SEED/RESET
+---------------------------------------------------
+Tasks:
+- Inspect GLPI test conventions and PHP/runtime versions.
+- Select compatible PHP unit, coverage and API test tooling. Do not apply Python/JS/Java
+  examples blindly to PHP business logic.
+- Evaluate PHPUnit and Xdebug/PCOV; evaluate Infection PHP for mutation if compatible.
+- Create team folders under tests/team/.
+- Create deterministic synthetic accounts/data for Self-Service and Technician.
+- Create safe seed/reset scripts scoped to a dedicated SQE test DB/data.
+- Document Windows PowerShell setup/start/stop/seed/reset commands.
+- Record tool versions.
+- Do not alter upstream tests.
+
+Acceptance:
+- Team folders and README exist.
+- Synthetic seed is deterministic.
+- Reset has safety checks and only targets the dedicated SQE test database/data.
+- Seed -> test -> reset -> seed succeeds without affecting unrelated data.
+- Commands work from documented PowerShell context.
+- Secrets are not committed.
+
+P04 — UNIT/WHITE-BOX, CFG, MCC AND MC/DC
+---------------------------------------
+Tasks:
+- Identify server-side methods implementing the four verified rules.
+- Write focused unit tests with controlled fixtures.
+- Target 100% statement and branch coverage for selected business logic.
+- Record/justify uncovered code; never conceal it.
+- Draw CFG for one business-rule function and hand-calculate M=E-N+2P (or decisions+1
+  for a single connected component); compare with Sonar later.
+- Create full MCC truth table for critical decision and derive MC/DC pairs.
+- Cover all four rules.
+- Keep tests in tests/team/unit/.
+- Do not change production logic merely to improve coverage.
+
+Acceptance:
+- Unit command reproducibly passes.
+- Coverage report identifies scope and shows 100% statement/branch coverage, or remains
+  PARTIAL with exact uncovered code and justification.
+- CFG and hand calculation documented.
+- MCC/MC/DC complete and mapped to tests.
+- Four rules trace to tests.
+
+P05 — OPENAPI AND CONSTRAINT-DRIVEN DATA GENERATOR
+-------------------------------------------------
+Tasks:
+- Inspect selected GLPI API docs/source.
+- Reuse project OpenAPI only if accurate for 12.0.2; otherwise create team OpenAPI 3.x spec.
+- Describe methods, paths, auth, schemas, required fields, types, enums, formats, limits.
+- Build a generator that reads the spec and creates equivalence partition classes and
+  three-point BVA values for every applicable input.
+- Cover required/optional, type, enum, format, string lengths, numeric ranges, etc.
+- Ensure API tests consume generated values rather than parallel hard-coded datasets.
+- Change two constraints, regenerate and preserve before/after outputs.
+
+Acceptance:
+- Spec validates.
+- All selected endpoint inputs represented or exclusions justified.
+- Generator genuinely reads the spec.
+- EP and below/at/above BVA values generated where applicable.
+- API tests consume generated values.
+- Two-constraint change demonstrates changed output.
+- Generator command and versions documented.
+
+P06 — API AND INTEGRATION TESTS
+-------------------------------
+Tasks:
+- Test each selected workflow API operation.
+- Apply EP and 3-point BVA to every input.
+- Include valid/invalid cases, rule rejections, invalid state transition, authorization,
+  repeated request/idempotency and no-duplicate checks.
+- Read back shared ticket after success and rejected operations.
+- Verify rejection leaves persisted state unchanged.
+- Verify Workflow 2 updates the same ticket from Workflow 1.
+- Report API coverage and endpoint weaknesses.
+- Use generated OpenAPI values.
+
+Acceptance:
+- API suite runs from documented Windows command.
+- Every input mapped to EP/BVA or justified exclusion.
+- Rejections, invalid transition, repeat/no duplicate and shared-record read-back tested.
+- Reports/raw outputs saved.
+- Traceability updated.
+
+P07 — PLAYWRIGHT USE CASES AND ROLE TESTS
+-----------------------------------------
+Tasks:
+- Define two use cases per member from verified workflows.
+- Every use case has preconditions, postconditions, >=2 alternative and >=2 exception flows.
+- Automate every flow in Playwright.
+- Assert UI confirmation and persisted postconditions.
+- Include invalid value -> explanatory rejection -> corrected value -> success.
+- Test keyboard focus order through required fields and submit; submit with keyboard.
+- Verify >=4 access decisions across two roles, including allowed and denied.
+- Do not use admin as target test role.
+- Use synthetic accounts and safe cleanup.
+
+Acceptance:
+- All use-case flows automated.
+- Each use case has >=2 alternative and >=2 exception flows.
+- >=4 role decisions pass.
+- Invalid/corrected/success path passes.
+- Keyboard navigation and submission assertions pass.
+- Reports/traces/screenshots retained as appropriate.
+- Tests trace to requirement/use-case IDs.
+
+P08 — ACCESSIBILITY AND USABILITY
+---------------------------------
+Tasks:
+- Run Lighthouse on each workflow key screen, authenticated where needed.
+- Run full axe-core scan with @axe-core/playwright.
+- Deduplicate overlapping findings.
+- Record selector/element, evidence, user impact, severity, priority and proposed fix.
+- Fix one screen in GLPI or justified team-owned HTML; keep fix minimal and documented.
+- Rerun both tools and compare before/after.
+
+Acceptance:
+- Lighthouse evidence for each key screen.
+- Full axe report.
+- Duplicates counted once.
+- Findings triaged.
+- One fix with before/after evidence.
+- No invented scores/findings.
+
+P09 — DEFENSIVE SECURITY AND DEPENDENCY AUDIT
+---------------------------------------------
+Tasks:
+- Map routes, APIs, data and roles for both workflows.
+- Finalize access matrix.
+- Run OWASP ZAP in passive mode while Playwright runs both workflows.
+- Review >=2 controls (e.g. cookie attributes and server-side role enforcement) and
+  corroborate via source/configuration.
+- Run suitable open-source dependency audit for PHP/Composer and JS dependencies.
+- Record packages/versions, tool/database versions, findings, evidence, impact, fixes and risk.
+- Do not run destructive active scans or test external systems.
+
+Acceptance:
+- Attack-surface/role notes exist.
+- ZAP passive report generated from local tests.
+- >=2 controls reviewed with evidence.
+- Dependency audit executed and triaged.
+- Access matrix matches Playwright evidence.
+- No secrets in reports.
+
+P10 — PERFORMANCE AND RECOVERY
+-------------------------------
+Tasks:
+- Select one state-changing operation.
+- Define p95 and unexpected-failure thresholds before test, with rationale/risk links.
+- Create k6 script with safe synthetic data.
+- Run 1 VU twice and >=5 concurrent VUs twice.
+- Each run measures >=60 seconds after target VU level is reached.
+- Keep build, machine, data and conditions the same.
+- Report p95 ms, completed requests/sec, unexpected failure %, raw output.
+- Create safe controlled dependency failure before write; verify persisted state; restore;
+  retry; assert expected final state and no duplicate.
+- Never risk the only DB copy.
+
+Acceptance:
+- Four valid k6 runs (1 VU x2, >=5 VU x2), each >=60 seconds measured at target load.
+- Raw outputs and environment details saved.
+- p95, throughput and failure percentage compared to predeclared limits.
+- Recovery/no-duplicate test passes.
+- Deviations explained.
+
+P11 — SONARQUBE STATIC ANALYSIS AND COMPLEXITY
+----------------------------------------------
+Tasks:
+- Run SonarQube on agreed project scope.
+- Record Sonar/scanner versions, config, scope and date.
+- Capture complexity, duplication, code smells, bugs, vulnerabilities, coverage,
+  technical debt and ratings where available.
+- Explain each metric and limitations.
+- Compare Sonar complexity with hand CFG calculation.
+- Triage findings; do not suppress merely to improve rating.
+
+Acceptance:
+- Reproducible analysis command/config.
+- Metrics/report preserved.
+- Each requested metric reported or marked unavailable with reason.
+- Complexity comparison and discrepancy explained.
+- Findings triaged.
+
+P12 — MUTATION TESTING AND CUSTOM OPERATORS
+-------------------------------------------
+Tasks:
+- Select compatible PHP open-source mutation tool.
+- Run on selected business-rule module.
+- Implement >=2 custom operators based on actual rules.
+- Analyse >=15 surviving mutants (equivalent, missing test, weak assertion).
+- Kill all killable mutants.
+- Report score, killed/survived/timeout/no-coverage, exclusions and version.
+- Do not alter business logic to inflate score.
+
+Acceptance:
+- Reproducible mutation run.
+- >=2 custom operators executed.
+- >=15 survivors analysed, or BLOCKED if tool cannot produce that number after a defensible run.
+- Killable survivors addressed.
+- Results linked to rule/test IDs.
+
+P13 — GITHUB ACTIONS CI QUALITY GATES
+-------------------------------------
+Tasks:
+- Add GitHub Actions on every PR: Sonar, all team tests and mutation.
+- Set justified coverage, mutation and Sonar thresholds.
+- No continue-on-error, `|| true`, ignored exit codes or bypasses.
+- Configure secrets only through GitHub secrets if remote setup is approved.
+- Evidence one PR that fails before a documented fix and passes after, plus one blocked PR.
+- Do not push, create PRs or change repo settings without explicit approval.
+
+Acceptance:
+- Workflow YAML validated and local equivalents pass.
+- CI runs genuine and linked to commit/PR.
+- Fixed PR and blocked PR evidenced, or explicitly pending remote-write approval.
+- No bypasses.
+
+P14 — DEFECT MANAGEMENT, RCA, PARETO AND GQM
+-------------------------------------------
+Tasks:
+- Record actual defects in GitHub Issues if remote writes approved; otherwise create local drafts.
+- Include severity, priority, status and triage decision.
+- For >=2 major defects, create 5 Whys and fishbone, corrective and preventive actions.
+- Create Pareto from actual defect data.
+- Weekly progress reports against plan and control actions.
+- Calculate defect density, requirements coverage and reopen rate; define formula, denominator,
+  window and data source.
+- Compare estimates with actual effort.
+
+Acceptance:
+- Defects are genuine and traceable.
+- >=2 major-defect RCA docs complete.
+- Pareto based on actual data.
+- Weekly reports/GQM reproducible.
+- No invented defects or metrics.
+
+P15 — TEST COMPLETION AND RELEASE/HOLD
+--------------------------------------
+Tasks:
+- Summarize tested/not tested requirements and workflows.
+- List deviations, blocked items, open defects and residual risk by risk ID.
+- Compare actual results with every exit criterion.
+- Recommend release or hold with evidence.
+- Document limitations and untested areas.
+- Update traceability and progress.
+
+Acceptance:
+- TEST_COMPLETION_REPORT.md complete.
+- Every exit criterion has target, actual, PASS/FAIL and evidence.
+- High/critical residual risks discussed.
+- Recommendation is evidence-based.
+
+P16 — FINAL AUDIT, PACKAGE AND VIVA
+-----------------------------------
+Tasks:
+- Audit assignment IDs A01-A37 against evidence.
+- Check team tests separate from upstream.
+- Check setup/start/seed/reset instructions.
+- Check baseline URL, licence and exact commit.
+- Check tool versions, raw reports and evidence links.
+- Check Git history and individual contributions.
+- Check AI-use log and prompts.
+- Exclude secrets, local DB files and private data.
+- Build final PDF and ZIP using assignment naming format; ZIP must include .git.
+- Verify archive integrity.
+- Prepare each member's viva explanation and test rerun demonstration.
+- Do not publish/push without approval.
+
+Acceptance:
+- PDF and ZIP exist and pass integrity checks.
+- ZIP includes .git and excludes secrets/local DB.
+- A01-A37 each PASS/PARTIAL/FAIL/NOT RUN with evidence.
+- Actual vs target shown for three release criteria.
+- Ownership and AI-use record included.
+- Viva checklist completed; unknowns disclosed.
+
+END-OF-PROMPT RULE
+------------------
+After every prompt append to docs/sqe/PROGRESS.md:
+Prompt ID/title, status, start/end time, branch/commit, files, commands/tool versions,
+verification evidence, failures/fixes, blockers and next prompt.
+Only PASS allows automatic progression. PARTIAL, FAIL or BLOCKED means do not advance.

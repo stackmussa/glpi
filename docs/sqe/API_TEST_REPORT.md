@@ -41,3 +41,27 @@
 | **DEF-API-03** | `PATCH /Assistance/Ticket/{id}` | Technician sets invalid `status=99` | HTTP `400` / `422` validation error | Returns HTTP `200` and persists invalid `status=99` in DB |
 | **DEF-API-04** | `POST /Assistance/Ticket` | Missing, `""`, or `null` `name`/`content` | HTTP `400` validation error | Returns HTTP `201` (stores blank content or auto-generated 19-char title) |
 | **DEF-API-05** | `POST /Assistance/Ticket` | Non-integer string `"not-an-int"` for `urgency` or `impact` | HTTP `400` / `422` type error | Returns unhandled `HTTP 500` Internal Server Error |
+
+---
+
+## 4. API Coverage Criteria & State-Transition Summary
+
+### 4.1 OpenAPI Coverage Summary (`openapi/glpi-tickets-sqe.openapi.yaml`)
+
+| Coverage Criterion | Target Scope | Covered | Coverage % | Evidence |
+| :--- | :---: | :---: | :---: | :--- |
+| **API Paths** | `/token`, `/Assistance/Ticket`, `/Assistance/Ticket/{id}`, `/Assistance/Ticket/{id}/TeamMember` | `4 / 4` | **100.0%** | `test_01`–`test_13` |
+| **HTTP Operations** | `POST /token`, `POST /Ticket`, `GET /Ticket/{id}`, `PATCH /Ticket/{id}`, `GET/POST/DELETE /TeamMember` | `7 / 7` | **100.0%** | `test_01`–`test_13` (`17` GET, `15` POST, `9` PATCH, `1` DELETE) |
+| **Input Schemas & Path Params** | `TokenRequest`, `TicketCreate`, `TicketUpdate`, `TeamMemberAssign`, `Path {id}` | `5 / 5` | **100.0%** | `generated_api_data.json` + EP/3-pt BVA |
+| **Declared Status Classes** | `200`, `201`, `400`, `401`, `403`, `404` (+ observed `500` defects) | `6 / 6` | **100.0%** | `test_01`–`test_13` (`DEF-API-02,05` expose `500`) |
+
+### 4.2 Per-State Transition Coverage (`BR-03`, States `1`–`6`)
+
+| State (`ID`) | Allowed Transition Tested | Disallowed / Restricted Operation Tested | Observed Result |
+| :--- | :--- | :--- | :--- |
+| **New (`1`)** | `1 -> 2` (`test_03`, `test_06`) | Self-Service `PATCH status=5` (`test_07`); invalid `status=99` (`test_11`); Tech `/TeamMember` (`test_08`) | Self-Service blocked (`500` `DEF-API-02`), Tech `/TeamMember` `403`; `status=99` accepted (`200` `DEF-API-03`) |
+| **Processing (Assigned) (`2`)** | `2 -> 3` (`test_06`), repeated `PATCH 2` (`test_10`) | Self-Service `/TeamMember` (`test_08`) & foreign read (`test_07`) | Denied `403` / `404` as expected; repeated `PATCH` idempotent (`200`) |
+| **Processing (Planned) (`3`)** | `3 -> 4` (`test_06`) | Stock GLPI Technician matrix permits valid status jumps; invalid `status=99` rejected only by spec | `3 -> 4` persisted `200` |
+| **Pending (`4`)** | `4 -> 5` (`test_06`) | Stock GLPI Technician matrix permits valid status jumps; non-integer payload rejected (`DEF-API-05`) | `4 -> 5` persisted `200` |
+| **Solved (`5`)** | `5 -> 6` (`test_06`) | Self-Service `canRequesterUpdateItem()` blocked on `SOLVED` (`BR-04` unit + `ACC-05` UI) | `5 -> 6` persisted `200`; requester edit blocked |
+| **Closed (`6`)** | Terminal state reached (`test_06`) | Supervisor `POST /TeamMember` on `CLOSED` ticket (`test_06`, `BR-02`/`BR-03`) | Denied **`403`** (`Ticket::canAssign()` lock verified) |
